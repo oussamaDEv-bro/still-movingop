@@ -3,37 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SLMV — لوحة التحكم (Admin Panel)</title>
+  <title>STILL MOVING — لوحة التحكم واستوديو المنتجات 3D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #050506;
-      --card: #0c0d11;
-      --elev: #14161d;
-      --line: rgba(255,255,255,.09);
-      --line-hi: rgba(255,255,255,.22);
-      --txt: #ffffff;
-      --sil: #c8ccd4;
-      --mut: #848996;
-      --gold: #f3e3c3;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --blue: #38bdf8;
-      --red: #ef4444;
+      --bg: #060608;
+      --card: rgba(18, 19, 24, 0.88);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(232, 200, 122, 0.36);
+      --text: #f5f5f7;
+      --muted: #8e93a2;
+      --gold: #e8c87a;
+      --gold-soft: rgba(232, 200, 122, 0.14);
+      --green: #34d399;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --purple: #c084fc;
+      --amber: #fbbf24;
+      --radius: 18px;
+      --pill: 999px;
     }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Cairo', system-ui, sans-serif;
-      background: radial-gradient(ellipse 75% 45% at 50% 0%, #151722 0%, var(--bg) 60%);
-      color: var(--txt);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(232, 200, 122, 0.07), transparent 42%),
+                  radial-gradient(circle at 85% 100%, rgba(242, 141, 181, 0.05), transparent 40%),
+                  var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    button, input, select { font: inherit; color: inherit; }
-    button { background: none; border: none; cursor: pointer; }
-    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .mono { font-family: 'Space Grotesk', monospace; direction: ltr; display: inline-block; }
 
     /* LOGIN SCREEN */
     #login-screen {
@@ -41,609 +46,1753 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
     }
-    .login-box {
+    .login-card {
       width: 100%;
-      max-width: 440px;
-      background: rgba(12,13,17,.92);
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
       backdrop-filter: blur(20px);
-      border: 1px solid var(--line);
-      border-radius: 26px;
-      padding: 32px 26px;
-      box-shadow: 0 28px 70px rgba(0,0,0,.75);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+      text-align: center;
     }
-    .brand-svg { height: 32px; width: auto; color: #fff; display: block; }
-    .field {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 13px;
-      background: rgba(255,255,255,.045);
-      border: 1px solid var(--line);
+    .brand-mark {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      font-size: 20px;
       color: #fff;
-      font-size: 13px;
-      outline: none;
-      transition: border-color .2s;
     }
-    .field:focus { border-color: rgba(243,227,195,.6); }
-    select.field option { background: #14161d; color: #fff; }
-
+    .brand-sub {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+    .inp {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .inp:focus {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.06);
+    }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 18px;
-      border-radius: 999px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
       font-weight: 800;
-      font-size: 12.5px;
-      transition: all .2s;
-      white-space: nowrap;
+      transition: all 0.2s ease;
     }
-    .btn:active { transform: scale(.97); }
-    .btn-primary { background: #fff; color: #050506; }
-    .btn-primary:hover { background: #e8eaef; }
-    .btn-ghost { background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--sil); }
-    .btn-ghost:hover { background: rgba(255,255,255,.12); color: #fff; border-color: var(--line-hi); }
-    .btn-gold { background: var(--gold); color: #050506; }
-    .btn-wa { background: #25d366; color: #052010; }
-    .btn-wa:hover { filter: brightness(1.08); }
-    .btn-danger { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); color: #fca5a5; }
-    .btn-danger:hover { background: rgba(239,68,68,.28); color: #fff; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f3dca2 0%, #d4af37 100%);
+      color: #09090b;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.22);
+    }
+    .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-white { background: #fff; color: #070709; }
+    .btn-white:hover { background: #e8e9ee; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.09); }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: var(--red);
+    }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.22); }
 
-    /* APP SHELL */
-    #app-screen { display: none; padding-bottom: 60px; }
+    /* MAIN SHELL */
+    #app { display: none; padding-bottom: 64px; }
     .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(8,9,13,.86);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(6, 6, 8, 0.88);
       backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 1320px; margin: 0 auto;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 22px; }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--pill);
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: var(--pill);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #08080a;
+      box-shadow: 0 4px 16px rgba(232, 200, 122, 0.25);
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--pill);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--green);
+    }
+    .live-pill i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
 
-    /* NAV TABS */
-    .tabs {
-      display: inline-flex; gap: 4px; padding: 4px;
-      background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 999px;
+    /* CARDS & GRIDS */
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(16px);
     }
-    .tab { padding: 7px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: var(--sil); transition: all .2s; }
-    .tab.active { background: #fff; color: #050506; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .kpi-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 900; margin-top: 6px; }
 
-    /* KPI CARDS */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi {
-      background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px;
-      display: flex; flex-direction: column; gap: 6px;
+    /* ORDERS */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
     }
-    .kpi span { font-size: 12px; color: var(--mut); font-weight: 700; }
-    .kpi strong { font-size: 28px; font-weight: 900; line-height: 1.1; }
-    .kpi small { font-size: 11px; color: var(--sil); }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 13px;
+      border-radius: var(--pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.active { background: #fff; color: #070709; border-color: #fff; }
+    .orders-list { display: grid; gap: 12px; }
+    .order-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .order-card { grid-template-columns: 1fr; }
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--pill);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .st-جديد { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .st-مؤكد { background: rgba(96, 165, 250, 0.14); color: var(--blue); border: 1px solid rgba(96, 165, 250, 0.35); }
+    .st-في\ الطريق { background: rgba(192, 132, 252, 0.14); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.35); }
+    .st-تم\ التسليم { background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .st-ملغى { background: rgba(248, 113, 113, 0.14); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.35); }
 
-    /* PANELS */
-    .panel {
-      background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+    /* STOCK GRID */
+    .stock-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
     }
-    .panel-head {
-      padding: 16px 20px; border-bottom: 1px solid var(--line);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    .stock-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
     }
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: rgba(255,255,255,.045); border: 1px solid var(--line); color: var(--sil); transition: all .2s;
+    .stock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-top: 1px solid rgba(255,255,255,0.06);
     }
-    .chip.active { background: #fff; color: #050506; border-color: #fff; }
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 6px;
+    }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.08);
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .qty-btn:hover { background: var(--gold); color: #08080a; }
 
-    /* ORDERS TABLE */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
-    th {
-      text-align: start; padding: 12px 14px; font-size: 11.5px; color: var(--mut);
-      border-bottom: 1px solid var(--line); background: rgba(255,255,255,.02); font-weight: 800;
+    /* ==================== 3D PRODUCT STUDIO ==================== */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 20px;
+      align-items: start;
     }
-    td { padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-    tr:hover td { background: rgba(255,255,255,.025); }
-    .mono { font-family: monospace; direction: ltr; display: inline-block; }
+    @media (max-width: 980px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+    .stage-3d {
+      position: relative;
+      border-radius: 22px;
+      min-height: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(232, 200, 122, 0.13), rgba(10, 11, 15, 0.98) 68%);
+      border: 1px solid var(--border);
+      perspective: 1100px;
+      user-select: none;
+    }
+    .stage-3d.lt-noir {
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.07), #040406 66%);
+    }
+    .stage-3d.lt-flash {
+      background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.24), #0a0b0e 72%);
+    }
+    .stage-grid-floor {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(circle at 50% 50%, black 22%, transparent 74%);
+      pointer-events: none;
+    }
+    .stage-hud-top {
+      position: absolute;
+      top: 14px;
+      inset-inline: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .hud-tag {
+      pointer-events: auto;
+      padding: 5px 12px;
+      border-radius: var(--pill);
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(12, 13, 18, 0.8);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .hud-tag.active-tag {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    #studio-3d-wrap {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.14s ease-out;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 24px 56px;
+      width: 100%;
+    }
+    #studio-preview-canvas {
+      max-width: 390px;
+      max-height: 440px;
+      width: auto;
+      height: auto;
+      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.78));
+      border-radius: 12px;
+    }
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: 14px;
+      inset-inline: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 5;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: #070709;
+    }
+    .field-lbl {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .swatches-12 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .swatches-12 { grid-template-columns: repeat(4, 1fr); }
+    }
+    .sw-chip {
+      height: 38px;
+      border-radius: 11px;
+      border: 2px solid rgba(255,255,255,0.12);
+      position: relative;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .sw-chip:hover { transform: scale(1.06); }
+    .sw-chip.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(232, 200, 122, 0.25);
+    }
+    .ink-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .ink-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .ink-btn.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: #fff;
+    }
+    .ink-circle {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      flex-shrink: 0;
+    }
+    .drop-zone {
+      display: block;
+      border: 1.5px dashed rgba(232, 200, 122, 0.4);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      background: rgba(232, 200, 122, 0.03);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .drop-zone:hover {
+      background: rgba(232, 200, 122, 0.08);
+      border-color: var(--gold);
+    }
+    .custom-print-box {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .range-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .range-row input[type="range"] { accent-color: var(--gold); }
 
-    .st-select {
-      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
-      border: 1px solid var(--line-hi); background: var(--elev); cursor: pointer; outline: none;
+    .prod-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
     }
-    .st-جديد { border-color: rgba(245,158,11,.6); color: #fcd34d; }
-    .st-مؤكد { border-color: rgba(56,189,248,.6); color: #7dd3fc; }
-    .st-في-الطريق { border-color: rgba(168,85,247,.6); color: #d8b4fe; }
-    .st-تم-التسليم { border-color: rgba(34,197,94,.6); color: #86efac; }
-    .st-ملغى { border-color: rgba(239,68,68,.5); color: #fca5a5; }
+    .prod-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .prod-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .prod-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* STOCK MATRIX */
-    .stock-grid { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 20px; }
-    @media (min-width: 900px) { .stock-grid { grid-template-columns: repeat(2, 1fr); } }
-    .stock-card {
-      background: rgba(255,255,255,.025); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
+    /* ANALYTICS */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 64px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
     }
-    .sku-row {
-      display: grid; grid-template-columns: 48px 1fr 96px 108px; align-items: center; gap: 10px;
-      padding: 9px 12px; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid var(--line);
+    .bar-track {
+      height: 10px;
+      border-radius: var(--pill);
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
     }
-    .sku-size { font-family: monospace; font-size: 15px; font-weight: 900; text-align: center; }
-    .qty-inp {
-      width: 78px; padding: 6px 8px; border-radius: 9px; text-align: center; font-family: monospace; font-weight: 800;
-      background: rgba(255,255,255,.06); border: 1px solid var(--line); color: #fff;
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--pill);
+      background: linear-gradient(90deg, #d4af37, #f3e3c3);
     }
-    .pill-ok { background: rgba(34,197,94,.16); border: 1px solid rgba(34,197,94,.45); color: #86efac; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
-    .pill-out { background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.45); color: #fca5a5; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
 
+    /* TOAST */
     #toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 16px);
-      background: #181a22; border: 1px solid var(--line-hi); color: #fff;
-      padding: 10px 20px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      opacity: 0; pointer-events: none; transition: all .25s; z-index: 99;
-      box-shadow: 0 14px 36px rgba(0,0,0,.75);
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #14151b;
+      border: 1px solid var(--border-hi);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: var(--pill);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
     }
-    #toast.show { opacity: 1; transform: translate(-50%, 0); }
-    .empty { padding: 42px 20px; text-align: center; color: var(--mut); font-size: 14px; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
 
-  <!-- SLMV Wordmark -->
-  <svg style="display:none" aria-hidden="true">
-    <defs>
-      <symbol id="slmv-wordmark" viewBox="0 0 300 78">
-        <path d="M4 64 L44 43 C54 38 55 33 45 29 L24 21 C12 16 17 5 36 3 L92 1 L56 14 C44 18 44 22 54 26 L75 34 C88 40 81 55 58 62 L0 74 L4 64 Z" fill="currentColor"/>
-        <path d="M96 9 L115 4 L100 49 L144 44 L128 58 L77 63 L96 9 Z" fill="currentColor"/>
-        <path d="M136 63 L158 7 L176 7 L185 35 L210 5 L228 5 L209 63 L193 63 L205 26 L178 53 L166 29 L152 63 L136 63 Z" fill="currentColor"/>
-        <path d="M228 8 L247 8 L251 44 L296 1 L262 63 L241 63 L228 8 Z" fill="currentColor"/>
-        <path d="M18 72 Q152 59 286 67 Q152 66 18 72 Z" fill="currentColor" opacity="0.92"/>
-      </symbol>
-    </defs>
-  </svg>
-
   <!-- ==================== LOGIN SCREEN ==================== -->
-  <div id="login-screen">
-    <form class="login-box" onsubmit="doLogin(event)">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-        <svg class="brand-svg"><use href="#slmv-wordmark"></use></svg>
-        <span style="font-size:11px;font-weight:800;color:var(--gold);padding:4px 10px;border-radius:99px;background:rgba(243,227,195,.12);border:1px solid rgba(243,227,195,.3);">ADMIN PANEL</span>
-      </div>
-      <h1 style="font-size:21px;font-weight:900;margin-bottom:6px;">تسجيل الدخول للإدارة</h1>
-      <p style="font-size:12.5px;color:var(--mut);margin-bottom:20px;">تحكّم فالطلبات الحقيقية، الحالات، والستوك مباشرة من Google Sheets.</p>
+  <section id="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">STILL MOVING</div>
+      <div class="brand-sub">Admin Panel &amp; 3D Product Studio</div>
+      <p style="font-size:13px;color:var(--muted);margin:16px 0 22px;">أدخل كلمة سر الإدارة للتحكم في الطلبات، المخزون، وإضافة الألوان والمنتجات الجديدة مباشرة للمتجر.</p>
+      <form id="login-form" style="display:grid;gap:12px;">
+        <input id="login-key" type="password" class="inp" placeholder="كلمة السر (ADMIN_KEY)" autocomplete="current-password" required />
+        <button id="login-btn" type="submit" class="btn btn-gold" style="width:100%;padding:13px;">دخول إلى لوحة التحكم</button>
+      </form>
+      <div id="login-err" style="color:var(--red);font-size:12px;margin-top:12px;min-height:18px;"></div>
+    </div>
+  </section>
 
-      <div style="display:flex;flex-direction:column;gap:13px;">
-        <div>
-          <label style="font-size:12px;color:var(--sil);display:block;margin-bottom:5px;">رابط السيرفر (Google Apps Script URL)</label>
-          <input id="inp-api" required type="url" dir="ltr" class="field" placeholder="https://script.google.com/macros/s/.../exec" />
-        </div>
-        <div>
-          <label style="font-size:12px;color:var(--sil);display:block;margin-bottom:5px;">كلمة سر الأدمن (ADMIN_KEY)</label>
-          <input id="inp-key" required type="password" dir="ltr" class="field" placeholder="••••••••" />
-        </div>
-        <div id="login-err" style="display:none;font-size:12px;color:#fca5a5;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);padding:9px 12px;border-radius:11px;"></div>
-        <button id="login-btn" type="submit" class="btn btn-primary" style="width:100%;padding:13px;">دخول للوحة التحكم ←</button>
-        <a href="./index.html" style="text-align:center;font-size:12px;color:var(--mut);margin-top:4px;">العودة للمتجر ↗</a>
-      </div>
-    </form>
-  </div>
-
-  <!-- ==================== ADMIN DASHBOARD ==================== -->
-  <div id="app-screen">
+  <!-- ==================== MAIN DASHBOARD ==================== -->
+  <div id="app">
     <header class="topbar">
       <div class="topbar-inner">
-        <div style="display:flex;align-items:center;gap:14px;">
-          <svg class="brand-svg" style="height:26px;"><use href="#slmv-wordmark"></use></svg>
-          <div class="tabs">
-            <button id="tab-orders" class="tab active" onclick="switchTab('orders')">الطلبات</button>
-            <button id="tab-stock" class="tab" onclick="switchTab('stock')">المخزون (Stock)</button>
-          </div>
+        <div>
+          <div class="brand-mark" style="font-size:17px;">STILL MOVING</div>
+          <div style="font-size:11px;color:var(--gold);font-weight:700;">لوحة التحكم + استوديو 480 GSM 3D</div>
         </div>
+
+        <nav class="nav-tabs" aria-label="الأقسام">
+          <button class="tab-btn active" data-tab="orders">الطلبات</button>
+          <button class="tab-btn" data-tab="studio">استوديو المنتجات 3D</button>
+          <button class="tab-btn" data-tab="stock">المخزون</button>
+          <button class="tab-btn" data-tab="stats">الإحصائيات</button>
+        </nav>
+
         <div style="display:flex;align-items:center;gap:8px;">
-          <button onclick="loadData(true)" class="btn btn-ghost">↻ تحديث</button>
-          <a href="./index.html" target="_blank" class="btn btn-ghost">المتجر ↗</a>
-          <button onclick="logout()" class="btn btn-danger">خروج</button>
+          <span class="live-pill"><i></i> متصل Live</span>
+          <button id="btn-refresh" class="btn btn-ghost" style="padding:8px 13px;">تحديث</button>
+          <button id="btn-logout" class="btn btn-danger" style="padding:8px 12px;">خروج</button>
         </div>
       </div>
     </header>
 
-    <main class="wrap">
-      <!-- KPI ROW -->
-      <section class="kpi-grid">
-        <div class="kpi">
-          <span>طلبات جديدة (قيد الانتظار)</span>
-          <strong id="k-new" style="color:var(--amber);">0</strong>
-          <small>تحتاج التأكيد بالهاتف/واتساب</small>
-        </div>
-        <div class="kpi">
-          <span>مؤكدة / في الطريق</span>
-          <strong id="k-active" style="color:var(--blue);">0</strong>
-          <small>قيد الشحن للتوصيل</small>
-        </div>
-        <div class="kpi">
-          <span>المداخيل المسلّمة (كاش)</span>
-          <strong id="k-delivered" style="color:var(--green);">0 DH</strong>
-          <small id="k-del-cnt">0 طلب مسلّم</small>
-        </div>
-        <div class="kpi">
-          <span>إجمالي المبيعات (بدون الملغاة)</span>
-          <strong id="k-total" style="color:var(--gold);">0 DH</strong>
-          <small id="k-all-cnt">0 طلب إجمالاً</small>
+    <main class="container">
+      <!-- ==================== TAB 1: ORDERS ==================== -->
+      <section id="tab-orders" class="panel active">
+        <div class="kpi-grid" id="orders-kpis"></div>
+
+        <div class="glass">
+          <div class="toolbar">
+            <div class="filter-pills" id="status-filters">
+              <button class="pill active" data-st="ALL">الكل</button>
+              <button class="pill" data-st="جديد">جديد</button>
+              <button class="pill" data-st="مؤكد">مؤكد</button>
+              <button class="pill" data-st="في الطريق">في الطريق</button>
+              <button class="pill" data-st="تم التسليم">تم التسليم</button>
+              <button class="pill" data-st="ملغى">ملغى</button>
+            </div>
+            <input id="order-search" class="inp" style="max-width:280px;padding:9px 13px;" placeholder="بحث برقم الطلب، الاسم أو الهاتف..." />
+          </div>
+          <div id="orders-list" class="orders-list"></div>
         </div>
       </section>
 
-      <!-- ORDERS SECTION -->
-      <section id="sec-orders" class="panel">
-        <div class="panel-head">
-          <div class="filter-bar" id="status-filters"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <input id="search-inp" type="search" class="field" style="width:230px;padding:8px 13px;" placeholder="بحث بالاسم، الهاتف، المدينة، ID..." oninput="renderOrders()" />
-            <button onclick="exportCSV()" class="btn btn-gold">⬇ تصدير CSV</button>
+      <!-- ==================== TAB 2: 3D PRODUCT STUDIO ==================== -->
+      <section id="tab-studio" class="panel">
+        <div class="studio-grid">
+          <!-- LEFT: REAL 480 GSM 3D PREVIEW STAGE -->
+          <div class="stage-3d" id="stage-3d">
+            <div class="stage-grid-floor"></div>
+            <div class="stage-hud-top">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="hud-tag mono" id="stage-badge-name">NAVY / GOLD</span>
+                <button class="hud-tag active-tag" id="view-btn-flat" onclick="setStageView('flat')">التصميم (Flat)</button>
+                <button class="hud-tag" id="view-btn-model" onclick="setStageView('model')">على العارض (Model)</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="hud-tag active-tag" onclick="setStageLight('rim')" id="lt-btn-rim">إضاءة حواف</button>
+                <button class="hud-tag" onclick="setStageLight('noir')" id="lt-btn-noir">داكن</button>
+                <button class="hud-tag" onclick="setStageLight('flash')" id="lt-btn-flash">فلاش</button>
+              </div>
+            </div>
+
+            <div id="studio-3d-wrap">
+              <canvas id="studio-preview-canvas" width="656" height="689"></canvas>
+            </div>
+
+            <div class="stage-hud-bottom">
+              <span class="hud-tag" id="stage-mode-hint">جاري تحميل قوالب 480 GSM الحقيقية من المتجر...</span>
+              <span class="hud-tag mono">480 GSM • HD REAL</span>
+            </div>
+          </div>
+
+          <!-- RIGHT: STUDIO CONTROLS -->
+          <div class="glass">
+            <h2 style="font-size:18px;font-weight:900;margin-bottom:4px;">استوديو إضافة وتخصيص القبّيات 3D</h2>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+              تلوين مباشر على صور القبية الحقيقية 480 GSM (التصميم + العارض) بنفس حواف وجودة المتجر، مع إمكانية وضع طبعة إضافية أو رفع صورة جاهزة لإضافة +10 ألوان.
+            </p>
+
+            <div class="mode-switch">
+              <button class="mode-btn active" id="mode-btn-studio" onclick="setStudioMode('studio')">استوديو التلوين والطبعة (480 GSM)</button>
+              <button class="mode-btn" id="mode-btn-upload" onclick="setStudioMode('upload')">رفع صورة جاهزة → 3D</button>
+            </div>
+
+            <!-- MODE A: REAL 480 GSM COLOR + PRINT STUDIO -->
+            <div id="studio-mode-panel" style="display:grid;gap:15px;">
+              <div>
+                <div class="field-lbl">
+                  <span>1. اختر لون القبية (12 لون جاهز أو لون حر)</span>
+                  <span class="mono" id="lbl-hex">#14243D</span>
+                </div>
+                <div class="swatches-12" id="preset-swatches"></div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+                  <label style="font-size:12px;color:var(--muted);">لون مخصص:</label>
+                  <input id="custom-hex" type="color" value="#14243d" style="width:44px;height:32px;border:none;background:none;cursor:pointer;" />
+                  <input id="custom-hex-txt" type="text" class="inp mono" value="#14243D" style="max-width:120px;padding:6px 10px;font-size:12px;" />
+                </div>
+              </div>
+
+              <div>
+                <div class="field-lbl">
+                  <span>2. لون الطبعة الرسمية (Still Moving + SLMV)</span>
+                  <span id="lbl-ink-name" style="color:var(--gold);">ذهبي — GOLD</span>
+                </div>
+                <div class="ink-grid" id="ink-selector">
+                  <button type="button" class="ink-btn active" data-ink="#E8C87A" data-name="GOLD" data-ar="ذهبي">
+                    <span class="ink-circle" style="background:#E8C87A;"></span> ذهبي
+                  </button>
+                  <button type="button" class="ink-btn" data-ink="#FFFFFF" data-name="WHITE" data-ar="أبيض">
+                    <span class="ink-circle" style="background:#FFFFFF;"></span> أبيض
+                  </button>
+                  <button type="button" class="ink-btn" data-ink="#85052C" data-name="RED" data-ar="أحمر">
+                    <span class="ink-circle" style="background:#85052C;"></span> أحمر
+                  </button>
+                  <button type="button" class="ink-btn" data-ink="#111114" data-name="BLACK" data-ar="أسود">
+                    <span class="ink-circle" style="background:#111114;"></span> أسود
+                  </button>
+                </div>
+              </div>
+
+              <!-- OPTIONAL CUSTOM PRINT OVERLAY -->
+              <div class="custom-print-box">
+                <div class="field-lbl" style="margin-bottom:0;">
+                  <span>3. طبعة مخصصة إضافية PNG (اختياري)</span>
+                  <button type="button" id="btn-clear-print" class="pill" style="display:none;color:var(--red);border-color:rgba(248,113,113,0.4);">حذف الطبعة</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <label for="up-print-file" class="btn btn-ghost" style="padding:7px 12px;font-size:12px;">
+                    رفع طبعة PNG وتركيبها على القبية
+                  </label>
+                  <span id="up-print-info" style="font-size:11px;color:var(--muted);">اتركها فارغة لاستخدام الطبعة الرسمية فقط</span>
+                </div>
+                <input id="up-print-file" type="file" accept="image/png,image/webp,image/svg+xml" hidden />
+
+                <div id="print-sliders" style="display:none;gap:7px;">
+                  <div class="range-row"><span>الموقع الأفقي</span><input id="pr-x" type="range" min="15" max="85" value="50" /><span id="pr-x-v" class="mono">50%</span></div>
+                  <div class="range-row"><span>الموقع العمودي</span><input id="pr-y" type="range" min="18" max="78" value="44" /><span id="pr-y-v" class="mono">44%</span></div>
+                  <div class="range-row"><span>حجم الطبعة</span><input id="pr-s" type="range" min="10" max="65" value="28" /><span id="pr-s-v" class="mono">28%</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MODE B: UPLOAD READY PHOTO -> AUTO 3D -->
+            <div id="upload-mode-panel" style="display:none;gap:14px;">
+              <div>
+                <div class="field-lbl">
+                  <span>1. صورة القبية الأساسية (إلزامي — PNG/JPG/WebP)</span>
+                  <span id="up-flat-info" style="color:var(--green);font-size:11px;"></span>
+                </div>
+                <label class="drop-zone" for="up-flat-file">
+                  <div style="font-weight:800;font-size:13px;">اضغط لاختيار صورة القبية (أو اسحبها هنا)</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:4px;">يتم تطبيق إضاءة وعمق الاستوديو 3D وضغطها تلقائياً لتشتغل بسلاسة فالمتجر</div>
+                </label>
+                <input id="up-flat-file" type="file" accept="image/*" hidden />
+              </div>
+
+              <div>
+                <div class="field-lbl">
+                  <span>2. صورة ملبوسة على العارض (اختياري)</span>
+                  <span id="up-model-info" style="color:var(--green);font-size:11px;"></span>
+                </div>
+                <label class="drop-zone" for="up-model-file" style="padding:12px;">
+                  <div style="font-weight:700;font-size:12px;">رفع صورة العارض (أو اتركها فارغة لاستعمال الصورة الأساسية)</div>
+                </label>
+                <input id="up-model-file" type="file" accept="image/*" hidden />
+              </div>
+
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;">
+                <input id="up-3d-enhance" type="checkbox" checked />
+                تفعيل معالجة الإضاءة وتعميق الحواف 3D تلقائياً على الصورة المرفوعة
+              </label>
+            </div>
+
+            <!-- COMMON FIELDS -->
+            <div style="display:grid;grid-template-columns:1.5fr 0.8fr;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+              <div>
+                <div class="field-lbl"><span>اسم اللون في المتجر</span></div>
+                <input id="prod-name" type="text" class="inp mono" value="NAVY / GOLD" placeholder="مثال: NAVY / GOLD" />
+              </div>
+              <div>
+                <div class="field-lbl"><span>المخزون الأولي لكل مقاس</span></div>
+                <input id="prod-qty" type="number" min="0" max="999" class="inp mono" value="10" />
+              </div>
+            </div>
+
+            <button id="btn-publish-prod" class="btn btn-gold" style="width:100%;padding:14px;margin-top:16px;font-size:14px;">
+              نشر القبية الجديدة في المتجر الآن
+            </button>
           </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>رقم الطلب والتاريخ</th>
-                <th>الزبون والهاتف</th>
-                <th>المدينة والعنوان</th>
-                <th>المنتوجات</th>
-                <th>المبلغ</th>
-                <th>الحالة (تحديث مباشر)</th>
-                <th>إجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="orders-tbody"></tbody>
-          </table>
+
+        <!-- PUBLISHED PRODUCTS MANAGER -->
+        <div class="glass" style="margin-top:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="font-size:16px;font-weight:900;">المنتجات والألوان المضافة من الاستوديو</h3>
+              <p style="font-size:12px;color:var(--muted);">الألوان الـ 4 الأساسية تبقى دائماً في المتجر، وكل لون تضيفه هنا يظهر تلقائياً في المعاينة وفي قسم المنتجات (+10 ألوان مدعومة).</p>
+            </div>
+            <span id="custom-prod-count" class="badge st-تم\ التسليم">0 منتج مضاف</span>
+          </div>
+          <div id="published-products-grid" class="prod-list-grid"></div>
         </div>
       </section>
 
-      <!-- STOCK SECTION -->
-      <section id="sec-stock" class="panel" style="display:none;">
-        <div class="panel-head">
+      <!-- ==================== TAB 3: STOCK ==================== -->
+      <section id="tab-stock" class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
           <div>
-            <h2 style="font-size:17px;font-weight:900;">إدارة المخزون المباشر (4 ألوان × 4 مقاسات)</h2>
-            <p style="font-size:12px;color:var(--mut);">أي مقاس كتردّو «نافذ» أو كمية 0 كيتشطّب أوتوماتيكياً فالموقع وما يقدر حتى واحد يكمونديه.</p>
+            <h2 style="font-size:18px;font-weight:900;">إدارة المخزون المباشر (S / M / L / XL)</h2>
+            <p style="font-size:12px;color:var(--muted);">أي تعديل هنا يُشطّب أو يفعّل المقاس في المتجر فوراً، بما فيها الألوان الجديدة المضافة من الاستوديو.</p>
           </div>
-          <button onclick="loadData(true)" class="btn btn-ghost">↻ مزامنة المخزون</button>
         </div>
-        <div id="stock-grid" class="stock-grid"></div>
+        <div id="stock-groups" class="stock-groups"></div>
+      </section>
+
+      <!-- ==================== TAB 4: ANALYTICS ==================== -->
+      <section id="tab-stats" class="panel">
+        <div class="kpi-grid" id="stats-kpis"></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+          <div class="glass">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:14px;">توزيع الطلبات حسب الحالة</h3>
+            <div id="stats-statuses"></div>
+          </div>
+          <div class="glass">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:14px;">أكثر المدن طلباً</h3>
+            <div id="stats-cities"></div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
 
-  <div id="toast">تم التحديث</div>
+  <div id="toast"></div>
 
-  <script>
-    /* Optional: paste your Apps Script URL here once so you never have to type it again */
-    const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbw6IOPcWAHhQm1XLmEJGhYX0gsCDOjlqTPm9MpAixcG_1x6BnnA0g8I03or6RjzdpGP2g/exec';
+<script>
+(() => {
+  'use strict';
 
-    const STATUSES = ['جديد', 'مؤكد', 'في الطريق', 'تم التسليم', 'ملغى'];
-    const COLOR_SWATCH = {
-      'BLACK / WHITE': '#111114',
-      'PINK / RED': '#F28DB5',
-      'BLACK / GOLD': '#C9A86A',
-      'PINK / WHITE': '#F7B7D2'
+  /* ==================== CONFIG ==================== */
+  const SLMV_API = 'https://script.google.com/macros/s/AKfycbw6IOPcWAHhQm1XLmEJGhYX0gsCDOjlqTPm9MpAixcG_1x6BnnA0g8I03or6RjzdpGP2g/exec';
+  const STATUSES = ['جديد', 'مؤكد', 'في الطريق', 'تم التسليم', 'ملغى'];
+
+  const PRESET_COLORS = [
+    { name: 'NAVY',      hex: '#14243D' },
+    { name: 'FOREST',    hex: '#163427' },
+    { name: 'BURGUNDY',  hex: '#4A1220' },
+    { name: 'CHARCOAL',  hex: '#282B31' },
+    { name: 'CREAM',     hex: '#E6DFD3' },
+    { name: 'ESPRESSO',  hex: '#36231B' },
+    { name: 'OLIVE',     hex: '#3D442B' },
+    { name: 'ASH GREY',  hex: '#A7ABB4' },
+    { name: 'ROYAL',     hex: '#1B3A7A' },
+    { name: 'PLUM',      hex: '#3B1E3D' },
+    { name: 'SAND',      hex: '#C4AF92' },
+    { name: 'CRIMSON',   hex: '#8C1524' }
+  ];
+
+  let ADMIN_KEY = sessionStorage.getItem('slmv_admin_key') || '';
+  let DATA = { orders: [], stock: [], products: [] };
+  let activeFilter = 'ALL';
+  let REAL_TPL = null; // Loaded live from ./index.html (exact 480 GSM photos!)
+
+  const STUDIO = {
+    mode: 'studio',
+    view: 'flat', // 'flat' | 'model'
+    baseName: 'NAVY',
+    hex: '#14243D',
+    inkName: 'GOLD',
+    inkHex: '#E8C87A',
+    flatDataUrl: '',
+    modelDataUrl: '',
+    flatRawImg: null,
+    modelRawImg: null,
+    customPrintImg: null,
+    prX: 50,
+    prY: 44,
+    prS: 28,
+    enhance3D: true
+  };
+
+  /* ==================== HELPERS ==================== */
+  const $ = id => document.getElementById(id);
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  async function api(payload) {
+    const r = await fetch(SLMV_API, {
+      method: 'POST',
+      body: JSON.stringify({ ...payload, key: ADMIN_KEY })
+    });
+    return r.json();
+  }
+  function formatPhoneWa(phone) {
+    let d = String(phone || '').replace(/\D/g, '');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('0')) d = '212' + d.slice(1);
+    else if (!d.startsWith('212') && d.length === 9) d = '212' + d;
+    return d;
+  }
+
+  /* ==================== LOAD REAL 480 GSM TEMPLATES FROM ./index.html ==================== */
+  function loadImageEl(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+  function getPixels(img) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || img.width;
+    c.height = img.naturalHeight || img.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    return { width: c.width, height: c.height, data: ctx.getImageData(0, 0, c.width, c.height).data };
+  }
+
+  async function loadRealTemplatesFromStore() {
+    try {
+      const resp = await fetch('./index.html', { cache: 'force-cache' });
+      if (!resp.ok) throw new Error('no index');
+      const htmlText = await resp.text();
+      const extract = key => {
+        const re = new RegExp(key + "\\s*:\\s*'(data:image\\/[^']+)'");
+        const m = htmlText.match(re);
+        return m ? m[1] : null;
+      };
+      const urls = {
+        fb: extract('flat_bone'),
+        fr: extract('flat_rose'),
+        mb: extract('model_bone'),
+        mr: extract('model_rose'),
+        mo: extract('model_obsidian')
+      };
+      if (!urls.fb || !urls.fr || !urls.mb || !urls.mr || !urls.mo) throw new Error('missing imgs');
+      const [fb, fr, mb, mr, mo] = await Promise.all([
+        loadImageEl(urls.fb), loadImageEl(urls.fr),
+        loadImageEl(urls.mb), loadImageEl(urls.mr), loadImageEl(urls.mo)
+      ]);
+      REAL_TPL = {
+        fb: getPixels(fb),
+        fr: getPixels(fr),
+        mb: getPixels(mb),
+        mr: getPixels(mr),
+        mo: getPixels(mo)
+      };
+      $('stage-mode-hint').textContent = '✓ قوالب 480 GSM الحقيقية مفعّلة — حرّك المؤشر للتدوير 3D';
+      renderStageNow();
+    } catch {
+      $('stage-mode-hint').textContent = 'معاينة الاستوديو — عند الفتح من الرابط ستظهر صور 480 GSM الحقيقية';
+      renderStageNow();
+    }
+  }
+
+  /* ==================== AUTH ==================== */
+  async function tryLogin(key) {
+    ADMIN_KEY = key.trim();
+    const res = await api({ action: 'admin_login' });
+    if (res && res.ok) {
+      sessionStorage.setItem('slmv_admin_key', ADMIN_KEY);
+      $('login-screen').style.display = 'none';
+      $('app').style.display = 'block';
+      loadRealTemplatesFromStore();
+      await loadAllData();
+      return true;
+    }
+    ADMIN_KEY = '';
+    sessionStorage.removeItem('slmv_admin_key');
+    return false;
+  }
+
+  $('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('login-btn');
+    $('login-err').textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'جاري التحقق...';
+    try {
+      const ok = await tryLogin($('login-key').value);
+      if (!ok) $('login-err').textContent = 'كلمة السر غير صحيحة، حاول مرة أخرى.';
+    } catch {
+      $('login-err').textContent = 'تعذر الاتصال بالسيرفر، تأكد من الإنترنت.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'دخول إلى لوحة التحكم';
+    }
+  });
+
+  $('btn-logout').onclick = () => {
+    sessionStorage.removeItem('slmv_admin_key');
+    location.reload();
+  };
+  $('btn-refresh').onclick = () => loadAllData(true);
+
+  /* ==================== NAVIGATION ==================== */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'studio') renderStageNow();
+    };
+  });
+
+  /* ==================== DATA LOAD ==================== */
+  async function loadAllData(showMsg) {
+    try {
+      const res = await api({ action: 'admin_data' });
+      if (!res || !res.ok) {
+        toast('فشل تحميل البيانات');
+        return;
+      }
+      DATA.orders = res.orders || [];
+      DATA.stock = res.stock || [];
+      DATA.products = res.products || [];
+      renderOrders();
+      renderStock();
+      renderPublishedProducts();
+      renderStats();
+      if (showMsg) toast('تم تحديث البيانات بنجاح');
+    } catch {
+      toast('خطأ في الاتصال بالخادم');
+    }
+  }
+
+  /* ==================== ORDERS RENDER ==================== */
+  function renderOrders() {
+    const q = ($('order-search').value || '').trim().toLowerCase();
+    const all = DATA.orders;
+    const totalRev = all.filter(o => o.status !== 'ملغى').reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const delivRev = all.filter(o => o.status === 'تم التسليم').reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const newCnt = all.filter(o => o.status === 'جديد').length;
+
+    $('orders-kpis').innerHTML = `
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي الطلبات</div><div class="kpi-val mono">${all.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">طلبات جديدة بانتظار التأكيد</div><div class="kpi-val mono" style="color:var(--amber);">${newCnt}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">المبيعات المؤكدة والمسلّمة</div><div class="kpi-val mono" style="color:var(--green);">${delivRev} DH</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي قيمة الطلبات النشطة</div><div class="kpi-val mono" style="color:var(--gold);">${totalRev} DH</div></div>
+    `;
+
+    const list = all.filter(o => {
+      if (activeFilter !== 'ALL' && o.status !== activeFilter) return false;
+      if (!q) return true;
+      return `${o.id} ${o.name} ${o.phone} ${o.city} ${o.items}`.toLowerCase().includes(q);
+    });
+
+    if (!list.length) {
+      $('orders-list').innerHTML = `<div style="text-align:center;color:var(--muted);padding:34px;">لا توجد طلبات مطابقة حالياً.</div>`;
+      return;
+    }
+
+    $('orders-list').innerHTML = list.map(o => {
+      const waPhone = formatPhoneWa(o.phone);
+      const waText = `السلام عليكم ${o.name}، معاك Still Moving بخصوص طلبك رقم ${o.id}: ${o.items} — المجموع: ${o.total} DH (${o.city}). واش نأكدو ليك الإرسال دابا؟`;
+      const waUrl = `https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(waText)}`;
+      return `
+        <div class="order-card">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong class="mono" style="color:var(--gold);">${esc(o.id)}</strong>
+              <span class="badge st-${esc(o.status)}">${esc(o.status)}</span>
+              <span class="mono" style="font-size:11px;color:var(--muted);">${esc(o.date)}</span>
+            </div>
+            <div style="font-weight:800;margin-top:6px;">${esc(o.name)} — <span class="mono" style="color:var(--muted);">${esc(o.phone)}</span></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(o.city)} · ${esc(o.address)}</div>
+          </div>
+
+          <div>
+            <div style="font-size:13px;font-weight:700;">${esc(o.items)}</div>
+            <div style="font-size:12px;color:var(--gold);margin-top:4px;font-weight:800;">
+              <span class="mono">${o.total} DH</span> · ${esc(o.delivery)}
+            </div>
+            <input class="inp" style="margin-top:8px;padding:7px 10px;font-size:12px;"
+                   placeholder="أضف ملاحظة داخلية..." value="${esc(o.notes)}"
+                   onchange="updateOrderNote('${esc(o.id)}', this.value)" />
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+            <select class="inp" style="width:auto;padding:8px 12px;font-size:12px;font-weight:700;"
+                    onchange="updateOrderStatus('${esc(o.id)}', this.value)">
+              ${STATUSES.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+            <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-white" style="padding:8px 12px;text-decoration:none;font-size:12px;">واتساب</a>
+            <button class="btn btn-danger" style="padding:8px 11px;font-size:12px;" onclick="deleteOrder('${esc(o.id)}')">حذف</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  $('status-filters').addEventListener('click', e => {
+    const b = e.target.closest('.pill');
+    if (!b) return;
+    document.querySelectorAll('#status-filters .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    activeFilter = b.dataset.st;
+    renderOrders();
+  });
+  $('order-search').addEventListener('input', renderOrders);
+
+  window.updateOrderStatus = async (id, status) => {
+    const res = await api({ action: 'admin_update_order', id, status });
+    if (res && res.ok) {
+      const o = DATA.orders.find(x => x.id === id);
+      if (o) o.status = status;
+      renderOrders();
+      renderStats();
+      toast(`تم تحديث حالة ${id} إلى ${status}`);
+    }
+  };
+  window.updateOrderNote = async (id, notes) => {
+    const res = await api({ action: 'admin_update_order', id, notes });
+    if (res && res.ok) {
+      const o = DATA.orders.find(x => x.id === id);
+      if (o) o.notes = notes;
+      toast('تم حفظ الملاحظة');
+    }
+  };
+  window.deleteOrder = async (id) => {
+    if (!confirm(`هل أنت متأكد من حذف الطلب ${id} نهائياً؟`)) return;
+    const res = await api({ action: 'admin_delete_order', id });
+    if (res && res.ok) {
+      DATA.orders = DATA.orders.filter(x => x.id !== id);
+      renderOrders();
+      renderStats();
+      toast('تم حذف الطلب');
+    }
+  };
+
+  /* ==================== STOCK RENDER ==================== */
+  function renderStock() {
+    const groups = {};
+    DATA.stock.forEach(s => {
+      if (!groups[s.color]) groups[s.color] = [];
+      groups[s.color].push(s);
+    });
+    const keys = Object.keys(groups);
+    if (!keys.length) {
+      $('stock-groups').innerHTML = `<div class="glass" style="color:var(--muted);">لا توجد بيانات مخزون.</div>`;
+      return;
+    }
+    $('stock-groups').innerHTML = keys.map(color => `
+      <div class="stock-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong class="mono" style="color:var(--gold);font-size:13px;">${esc(color)}</strong>
+          <span style="font-size:11px;color:var(--muted);">4 مقاسات</span>
+        </div>
+        ${groups[color].map(row => {
+          const isOut = row.status === 'out' || Number(row.qty) <= 0;
+          return `
+            <div class="stock-row">
+              <strong class="mono" style="width:34px;">${esc(row.size)}</strong>
+              <div class="qty-box">
+                <button class="qty-btn" onclick="changeStock('${esc(row.color)}','${esc(row.size)}',${Math.max(0, row.qty - 1)},'')">-</button>
+                <span class="mono" style="min-width:26px;text-align:center;font-weight:800;">${row.qty}</span>
+                <button class="qty-btn" onclick="changeStock('${esc(row.color)}','${esc(row.size)}',${row.qty + 1},'available')">+</button>
+              </div>
+              <button class="pill ${isOut ? '' : 'active'}"
+                      style="${isOut ? 'color:var(--red);border-color:rgba(248,113,113,0.4);' : 'background:rgba(52,211,153,0.16);color:var(--green);border-color:rgba(52,211,153,0.4);'}"
+                      onclick="changeStock('${esc(row.color)}','${esc(row.size)}',${isOut ? Math.max(1, row.qty || 5) : 0},'${isOut ? 'available' : 'out'}')">
+                ${isOut ? 'نفد' : 'متوفر'}
+              </button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `).join('');
+  }
+
+  window.changeStock = async (color, size, qty, forcedStatus) => {
+    const status = forcedStatus || (qty <= 0 ? 'out' : 'available');
+    const res = await api({ action: 'admin_update_stock', color, size, qty, status });
+    if (res && res.ok) {
+      const row = DATA.stock.find(s => s.color === color && s.size === size);
+      if (row) { row.qty = res.qty; row.status = res.status; }
+      renderStock();
+      toast(`تم تحديث مخزون ${color} (${size}) -> ${res.qty}`);
+    }
+  };
+
+  /* ==================== REAL 480 GSM PIXEL RECOLOR ENGINE ==================== */
+  function hexToRgb(h) {
+    h = String(h || '#14243D').replace('#', '').trim();
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    return [parseInt(h.slice(0,2),16)||20, parseInt(h.slice(2,4),16)||36, parseInt(h.slice(4,6),16)||61];
+  }
+
+  function renderRealFlatToCanvas(cv, tpl, fabHex, inkHex, customPrint) {
+    const { width, height, data: fb } = tpl.fb;
+    const fr = tpl.fr.data;
+    const [tr, tg, tb] = hexToRgb(fabHex);
+    const [pr, pg, pb] = hexToRgb(inkHex);
+    const tLum = (0.299 * tr + 0.587 * tg + 0.114 * tb) / 255;
+    const gamma = 1.08 - 0.18 * tLum;
+
+    cv.width = width;
+    cv.height = height;
+    const ctx = cv.getContext('2d');
+    const outImg = ctx.createImageData(width, height);
+    const out = outImg.data;
+
+    for (let i = 0; i < fb.length; i += 4) {
+      const a = fb[i + 3];
+      if (a === 0) { out[i + 3] = 0; continue; }
+
+      const fbr = fb[i], fbg = fb[i + 1], fbb = fb[i + 2];
+      const dgb = Math.max(0, (fbg - fr[i + 1]) + (fbb - fr[i + 2])) * 0.5;
+      let p = (dgb - 18) / 115;
+      if (p < 0) p = 0; else if (p > 1) p = 1;
+
+      const n = (0.15 * fbr + 0.65 * fbg + 0.20 * fbb) / 169;
+      const nClip = n < 0 ? 0 : (n > 1.35 ? 1.35 : n);
+      const shade = Math.pow(nClip, gamma);
+      const spec = Math.max(0, n - 1.02) * 28 * (1 - tLum * 0.55);
+
+      let r = Math.min(255, tr * shade + spec);
+      let g = Math.min(255, tg * shade + spec);
+      let b = Math.min(255, tb * shade + spec);
+
+      if (p > 0.001) {
+        const pl = (0.299 * fbr + 0.587 * fbg + 0.114 * fbb) / 235;
+        let pshade = 0.76 + 0.28 * pl;
+        if (pshade < 0.55) pshade = 0.55; else if (pshade > 1.08) pshade = 1.08;
+        const ip = 1 - p;
+        r = r * ip + Math.min(255, pr * pshade) * p;
+        g = g * ip + Math.min(255, pg * pshade) * p;
+        b = b * ip + Math.min(255, pb * pshade) * p;
+      }
+
+      out[i] = r; out[i + 1] = g; out[i + 2] = b; out[i + 3] = a;
+    }
+
+    ctx.putImageData(outImg, 0, 0);
+
+    if (customPrint) {
+      const pw = width * (STUDIO.prS / 100);
+      const ph = pw * (customPrint.naturalHeight / Math.max(1, customPrint.naturalWidth));
+      const px = width * (STUDIO.prX / 100) - pw / 2;
+      const py = height * (STUDIO.prY / 100) - ph / 2;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = 0.94;
+      ctx.drawImage(customPrint, px, py, pw, ph);
+      ctx.restore();
+    }
+  }
+
+  function renderRealModelToCanvas(cv, tpl, fabHex, inkHex, customPrint) {
+    const { width, height, data: mb } = tpl.mb;
+    const mr = tpl.mr.data;
+    const mo = tpl.mo.data;
+    const [tr, tg, tb] = hexToRgb(fabHex);
+    const [pr, pg, pb] = hexToRgb(inkHex);
+    const tLum = (0.299 * tr + 0.587 * tg + 0.114 * tb) / 255;
+    const gamma = 1.06 - 0.16 * tLum;
+
+    cv.width = width;
+    cv.height = height;
+    const ctx = cv.getContext('2d');
+    const outImg = ctx.createImageData(width, height);
+    const out = outImg.data;
+
+    for (let y = 0; y < height; y++) {
+      let yGate = 1;
+      if (y < 155 || y > 720) yGate = 0;
+      else if (y < 165) yGate = (y - 155) / 10;
+      else if (y > 710) yGate = (720 - y) / 10;
+
+      const rowOff = y * width * 4;
+      for (let x = 0; x < width; x++) {
+        const i = rowOff + x * 4;
+        const a = mo[i + 3];
+        if (a === 0) { out[i + 3] = 0; continue; }
+        if (yGate === 0) {
+          out[i] = mo[i]; out[i + 1] = mo[i + 1]; out[i + 2] = mo[i + 2]; out[i + 3] = a;
+          continue;
+        }
+        const mbr = mb[i], mbg = mb[i + 1], mbb = mb[i + 2];
+        const mor = mo[i], mog = mo[i + 1], mob = mo[i + 2];
+        const dr = mbr - mor, dg = mbg - mog, db = mbb - mob;
+        const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+        let m = ((dist - 16) / 48) * yGate;
+        if (m < 0) m = 0; else if (m > 1) m = 1;
+
+        const dgb = Math.max(0, (mbg - mr[i + 1]) + (mbb - mr[i + 2])) * 0.5;
+        let p = ((dgb - 18) / 110) * yGate;
+        if (p < 0) p = 0; else if (p > 1) p = 1;
+
+        let r = mor, g = mog, b = mob;
+        if (m > 0.001) {
+          const n = (0.15 * mbr + 0.65 * mbg + 0.20 * mbb) / 141;
+          const nClip = n < 0 ? 0 : (n > 1.38 ? 1.38 : n);
+          const shade = Math.pow(nClip, gamma);
+          const spec = Math.max(0, n - 1.04) * 24 * (1 - tLum * 0.55);
+          const frC = Math.min(255, tr * shade + spec);
+          const fgC = Math.min(255, tg * shade + spec);
+          const fbC = Math.min(255, tb * shade + spec);
+          const im = 1 - m;
+          r = mor * im + frC * m;
+          g = mog * im + fgC * m;
+          b = mob * im + fbC * m;
+        }
+        if (p > 0.001) {
+          const pl = (0.299 * mbr + 0.587 * mbg + 0.114 * mbb) / 220;
+          let pshade = 0.75 + 0.28 * pl;
+          if (pshade < 0.55) pshade = 0.55; else if (pshade > 1.08) pshade = 1.08;
+          const ip = 1 - p;
+          r = r * ip + Math.min(255, pr * pshade) * p;
+          g = g * ip + Math.min(255, pg * pshade) * p;
+          b = b * ip + Math.min(255, pb * pshade) * p;
+        }
+        out[i] = r; out[i + 1] = g; out[i + 2] = b; out[i + 3] = a;
+      }
+    }
+
+    ctx.putImageData(outImg, 0, 0);
+
+    if (customPrint) {
+      const pw = width * (STUDIO.prS / 145);
+      const ph = pw * (customPrint.naturalHeight / Math.max(1, customPrint.naturalWidth));
+      const px = width * 0.50 - pw / 2;
+      const py = 260 + (STUDIO.prY / 100) * 220 - ph / 2;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = 0.92;
+      ctx.drawImage(customPrint, px, py, pw, ph);
+      ctx.restore();
+    }
+  }
+
+  function drawUploadedPreviewToCanvas(cv, img, enhance3D) {
+    cv.width = 620;
+    cv.height = 660;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const pad = 28;
+    const scale = Math.min((W - pad*2) / img.naturalWidth, (H - pad*2) / img.naturalHeight);
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    const dx = (W - dw) / 2;
+    const dy = (H - dh) / 2;
+
+    if (enhance3D) {
+      const sh = ctx.createRadialGradient(W/2, dy + dh - 8, 14, W/2, dy + dh - 8, dw * 0.45);
+      sh.addColorStop(0, 'rgba(0,0,0,0.58)');
+      sh.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sh;
+      ctx.fillRect(0, dy + dh - 48, W, 72);
+    }
+
+    ctx.save();
+    if (enhance3D) {
+      ctx.filter = 'contrast(1.06) saturate(1.05)';
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 14;
+    }
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+  }
+
+  function drawFallbackSwatch(cv) {
+    cv.width = 520;
+    cv.height = 540;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, 520, 540);
+    const g = ctx.createRadialGradient(240, 200, 30, 260, 270, 230);
+    g.addColorStop(0, STUDIO.hex);
+    g.addColorStop(1, '#09090c');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(70, 70, 380, 400, 36);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = STUDIO.inkHex;
+    ctx.textAlign = 'center';
+    ctx.font = '900 34px "Space Grotesk", sans-serif';
+    ctx.fillText('STILL MOVING', 260, 255);
+    ctx.font = '700 16px "Space Grotesk", sans-serif';
+    ctx.fillText('480 GSM HEAVYWEIGHT', 260, 290);
+  }
+
+  function renderStageNow() {
+    const cv = $('studio-preview-canvas');
+    if (STUDIO.mode === 'upload') {
+      const img = (STUDIO.view === 'model' && STUDIO.modelRawImg) ? STUDIO.modelRawImg : STUDIO.flatRawImg;
+      if (img) drawUploadedPreviewToCanvas(cv, img, STUDIO.enhance3D);
+      else drawFallbackSwatch(cv);
+      return;
+    }
+
+    if (REAL_TPL) {
+      if (STUDIO.view === 'model') {
+        renderRealModelToCanvas(cv, REAL_TPL, STUDIO.hex, STUDIO.inkHex, STUDIO.customPrintImg);
+      } else {
+        renderRealFlatToCanvas(cv, REAL_TPL, STUDIO.hex, STUDIO.inkHex, STUDIO.customPrintImg);
+      }
+    } else {
+      drawFallbackSwatch(cv);
+    }
+  }
+
+  /* Export compressed WebP dataURL from a rendered canvas (fits cleanly in Google Sheets) */
+  function canvasToCompressedWebp(cv, maxDim) {
+    const scale = Math.min(1, maxDim / Math.max(cv.width, cv.height));
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(cv.width * scale));
+    out.height = Math.max(1, Math.round(cv.height * scale));
+    out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
+    let q = 0.86;
+    let dataUrl = out.toDataURL('image/webp', q);
+    while (dataUrl.length > 128000 && q > 0.36) {
+      q -= 0.08;
+      dataUrl = out.toDataURL('image/webp', q);
+    }
+    return dataUrl;
+  }
+
+  /* Interactive 3D tilt */
+  const stageEl = $('stage-3d');
+  const wrapEl = $('studio-3d-wrap');
+  stageEl.addEventListener('pointermove', e => {
+    const r = stageEl.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    wrapEl.style.transform = `rotateY(${(nx * 14).toFixed(1)}deg) rotateX(${(-ny * 10).toFixed(1)}deg) scale(1.02)`;
+  });
+  stageEl.addEventListener('pointerleave', () => {
+    wrapEl.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
+  });
+
+  window.setStageView = v => {
+    STUDIO.view = v;
+    $('view-btn-flat').classList.toggle('active-tag', v === 'flat');
+    $('view-btn-model').classList.toggle('active-tag', v === 'model');
+    renderStageNow();
+  };
+
+  window.setStageLight = mode => {
+    stageEl.classList.remove('lt-noir', 'lt-flash');
+    if (mode === 'noir') stageEl.classList.add('lt-noir');
+    if (mode === 'flash') stageEl.classList.add('lt-flash');
+    ['rim','noir','flash'].forEach(k => {
+      $('lt-btn-' + k).classList.toggle('active-tag', k === mode);
+    });
+  };
+
+  window.setStudioMode = mode => {
+    STUDIO.mode = mode;
+    $('mode-btn-studio').classList.toggle('active', mode === 'studio');
+    $('mode-btn-upload').classList.toggle('active', mode === 'upload');
+    $('studio-mode-panel').style.display = mode === 'studio' ? 'grid' : 'none';
+    $('upload-mode-panel').style.display = mode === 'upload' ? 'grid' : 'none';
+    renderStageNow();
+  };
+
+  function initStudioControls() {
+    $('preset-swatches').innerHTML = PRESET_COLORS.map((c, idx) => `
+      <button type="button" class="sw-chip ${idx === 0 ? 'active' : ''}" title="${c.name}"
+              style="background:${c.hex};" data-hex="${c.hex}" data-name="${c.name}"></button>
+    `).join('');
+
+    $('preset-swatches').addEventListener('click', e => {
+      const b = e.target.closest('.sw-chip');
+      if (!b) return;
+      document.querySelectorAll('.sw-chip').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      STUDIO.baseName = b.dataset.name;
+      setStudioHex(b.dataset.hex, true);
+    });
+
+    $('custom-hex').addEventListener('input', e => {
+      STUDIO.baseName = 'CUSTOM';
+      setStudioHex(e.target.value, false);
+    });
+    $('custom-hex-txt').addEventListener('change', e => {
+      const v = e.target.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) setStudioHex(v, false);
+    });
+
+    $('ink-selector').addEventListener('click', e => {
+      const b = e.target.closest('.ink-btn');
+      if (!b) return;
+      document.querySelectorAll('.ink-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      STUDIO.inkHex = b.dataset.ink;
+      STUDIO.inkName = b.dataset.name;
+      $('lbl-ink-name').textContent = `${b.dataset.ar} — ${b.dataset.name}`;
+      syncAutoProductName();
+      renderStageNow();
+    });
+
+    $('prod-name').addEventListener('input', e => {
+      $('stage-badge-name').textContent = e.target.value.trim().toUpperCase() || 'NEW EDITION';
+    });
+
+    /* Custom print PNG overlay controls */
+    $('up-print-file').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          STUDIO.customPrintImg = img;
+          $('up-print-info').textContent = `✓ تم تركيب الطبعة (${f.name})`;
+          $('up-print-info').style.color = 'var(--green)';
+          $('btn-clear-print').style.display = 'inline-block';
+          $('print-sliders').style.display = 'grid';
+          renderStageNow();
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+
+    $('btn-clear-print').onclick = () => {
+      STUDIO.customPrintImg = null;
+      $('up-print-file').value = '';
+      $('up-print-info').textContent = 'اتركها فارغة لاستخدام الطبعة الرسمية فقط';
+      $('up-print-info').style.color = 'var(--muted)';
+      $('btn-clear-print').style.display = 'none';
+      $('print-sliders').style.display = 'none';
+      renderStageNow();
     };
 
-    let API_URL = localStorage.getItem('slmv_admin_api') || DEFAULT_API;
-    let ADMIN_KEY = sessionStorage.getItem('slmv_admin_key') || '';
-    let DATA = { orders: [], stock: [] };
-    let ACTIVE_FILTER = 'ALL';
-
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._tt);
-      window._tt = setTimeout(() => el.classList.remove('show'), 2600);
-    }
-
-    function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    }
-
-    async function apiCall(payload) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ ...payload, key: ADMIN_KEY })
+    [['pr-x','prX','pr-x-v'], ['pr-y','prY','pr-y-v'], ['pr-s','prS','pr-s-v']].forEach(([id, key, lbl]) => {
+      $(id).addEventListener('input', e => {
+        STUDIO[key] = Number(e.target.value);
+        $(lbl).textContent = STUDIO[key] + '%';
+        renderStageNow();
       });
-      return res.json();
-    }
-
-    async function doLogin(e) {
-      e.preventDefault();
-      const errBox = document.getElementById('login-err');
-      const btn = document.getElementById('login-btn');
-      errBox.style.display = 'none';
-      API_URL = document.getElementById('inp-api').value.trim();
-      ADMIN_KEY = document.getElementById('inp-key').value.trim();
-      btn.textContent = 'جاري التحقق...';
-      btn.disabled = true;
-      try {
-        const r = await apiCall({ action: 'admin_login' });
-        if (!r.ok) {
-          errBox.textContent = r.error === 'unauthorized' ? 'كلمة السر غير صحيحة!' : ('خطأ: ' + (r.error || 'تعذر الاتصال'));
-          errBox.style.display = 'block';
-        } else {
-          localStorage.setItem('slmv_admin_api', API_URL);
-          sessionStorage.setItem('slmv_admin_key', ADMIN_KEY);
-          showDashboard();
-        }
-      } catch (ex) {
-        errBox.textContent = 'تعذر الاتصال بالرابط. تأكد من نشر Google Apps Script بصلاحية Anyone.';
-        errBox.style.display = 'block';
-      } finally {
-        btn.textContent = 'دخول للوحة التحكم ←';
-        btn.disabled = false;
-      }
-    }
-
-    function showDashboard() {
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('app-screen').style.display = 'block';
-      loadData(false);
-    }
-
-    function logout() {
-      sessionStorage.removeItem('slmv_admin_key');
-      ADMIN_KEY = '';
-      document.getElementById('app-screen').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'flex';
-      document.getElementById('inp-key').value = '';
-    }
-
-    function switchTab(tab) {
-      document.getElementById('tab-orders').classList.toggle('active', tab === 'orders');
-      document.getElementById('tab-stock').classList.toggle('active', tab === 'stock');
-      document.getElementById('sec-orders').style.display = tab === 'orders' ? 'block' : 'none';
-      document.getElementById('sec-stock').style.display = tab === 'stock' ? 'block' : 'none';
-    }
-
-    async function loadData(notify) {
-      try {
-        const r = await apiCall({ action: 'admin_data' });
-        if (!r.ok) {
-          if (r.error === 'unauthorized') logout();
-          return toast('فشل تحميل البيانات');
-        }
-        DATA.orders = r.orders || [];
-        DATA.stock = r.stock || [];
-        renderKPIs();
-        renderFilters();
-        renderOrders();
-        renderStock();
-        if (notify) toast('تم تحديث البيانات بنجاح ✓');
-      } catch (e) {
-        toast('تعذر الاتصال بالسيرفر');
-      }
-    }
-
-    function renderKPIs() {
-      const o = DATA.orders;
-      const cNew = o.filter(x => x.status === 'جديد').length;
-      const cAct = o.filter(x => x.status === 'مؤكد' || x.status === 'في الطريق').length;
-      const del = o.filter(x => x.status === 'تم التسليم');
-      const nonCancel = o.filter(x => x.status !== 'ملغى');
-      const revDel = del.reduce((s, x) => s + (Number(x.total) || 0), 0);
-      const revAll = nonCancel.reduce((s, x) => s + (Number(x.total) || 0), 0);
-
-      document.getElementById('k-new').textContent = cNew;
-      document.getElementById('k-active').textContent = cAct;
-      document.getElementById('k-delivered').textContent = revDel + ' DH';
-      document.getElementById('k-del-cnt').textContent = del.length + ' طلب مسلّم';
-      document.getElementById('k-total').textContent = revAll + ' DH';
-      document.getElementById('k-all-cnt').textContent = o.length + ' طلب إجمالاً';
-    }
-
-    function renderFilters() {
-      const counts = { ALL: DATA.orders.length };
-      STATUSES.forEach(s => counts[s] = DATA.orders.filter(x => x.status === s).length);
-      const list = [['ALL', 'الكل'], ...STATUSES.map(s => [s, s])];
-      document.getElementById('status-filters').innerHTML = list.map(([k, lbl]) =>
-        `<button class="chip ${ACTIVE_FILTER === k ? 'active' : ''}" onclick="setFilter('${k}')">${lbl} (${counts[k] || 0})</button>`
-      ).join('');
-    }
-
-    function setFilter(k) {
-      ACTIVE_FILTER = k;
-      renderFilters();
-      renderOrders();
-    }
-
-    function formatWaNumber(phone) {
-      let d = String(phone || '').replace(/\D/g, '');
-      if (d.startsWith('0')) d = '212' + d.slice(1);
-      else if (d.length === 9) d = '212' + d;
-      return d;
-    }
-
-    function renderOrders() {
-      const q = document.getElementById('search-inp').value.trim().toLowerCase();
-      const rows = DATA.orders.filter(o => {
-        if (ACTIVE_FILTER !== 'ALL' && o.status !== ACTIVE_FILTER) return false;
-        if (!q) return true;
-        return [o.id, o.name, o.phone, o.city, o.address, o.items, o.notes].join(' ').toLowerCase().includes(q);
-      });
-
-      const tb = document.getElementById('orders-tbody');
-      if (!rows.length) {
-        tb.innerHTML = `<tr><td colspan="7" class="empty">لا توجد طلبات مطابقة حالياً.</td></tr>`;
-        return;
-      }
-
-      tb.innerHTML = rows.map(o => {
-        const cls = 'st-' + o.status.replace(/\s+/g, '-');
-        const waMsg = encodeURIComponent(
-          `السلام عليكم ${o.name} 👋\nمعاك Still Moving بخصوص طلبك رقم ${o.id}:\n${o.items}\nالمجموع: ${o.total} DH (${o.city})\nواش نأكّدو ليك الإرسال دابا؟`
-        );
-        const waLink = `https://wa.me/${formatWaNumber(o.phone)}?text=${waMsg}`;
-        return `
-          <tr>
-            <td>
-              <strong class="mono" style="color:var(--gold);font-size:13px;">${esc(o.id)}</strong>
-              <div style="font-size:11px;color:var(--mut);">${esc(o.date)}</div>
-            </td>
-            <td>
-              <strong>${esc(o.name)}</strong>
-              <div><a href="tel:${esc(o.phone)}" class="mono" style="font-size:12px;color:var(--sil);">${esc(o.phone)}</a></div>
-            </td>
-            <td>
-              <strong>${esc(o.city)}</strong>
-              <div style="font-size:11.5px;color:var(--mut);max-width:210px;">${esc(o.address)}</div>
-            </td>
-            <td style="max-width:220px;">
-              <div style="font-size:12.5px;font-weight:700;">${esc(o.items)}</div>
-              <div style="font-size:11px;color:var(--mut);">${esc(o.delivery)}</div>
-            </td>
-            <td><strong class="mono" style="font-size:14px;">${o.total} DH</strong></td>
-            <td>
-              <select class="st-select ${cls}" onchange="updateOrderStatus('${esc(o.id)}', this.value, this)">
-                ${STATUSES.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-              </select>
-            </td>
-            <td>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-wa" style="padding:6px 11px;font-size:11.5px;">واتساب</a>
-                <button onclick="editNote('${esc(o.id)}')" class="btn btn-ghost" style="padding:6px 10px;font-size:11.5px;" title="ملاحظة">✎${o.notes ? '•' : ''}</button>
-                <button onclick="deleteOrder('${esc(o.id)}')" class="btn btn-danger" style="padding:6px 10px;font-size:11.5px;" title="حذف">✕</button>
-              </div>
-              ${o.notes ? `<div style="font-size:11px;color:var(--gold);margin-top:5px;">📝 ${esc(o.notes)}</div>` : ''}
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    async function updateOrderStatus(id, status, selEl) {
-      selEl.disabled = true;
-      try {
-        const r = await apiCall({ action: 'admin_update_order', id, status });
-        if (r.ok) {
-          const target = DATA.orders.find(x => x.id === id);
-          if (target) target.status = status;
-          renderKPIs();
-          renderFilters();
-          renderOrders();
-          toast(`تم تحديث ${id} إلى «${status}» ✓`);
-        } else {
-          toast('فشل التحديث');
-        }
-      } catch (e) {
-        toast('خطأ في الاتصال');
-      } finally {
-        selEl.disabled = false;
-      }
-    }
-
-    async function editNote(id) {
-      const target = DATA.orders.find(x => x.id === id);
-      const val = prompt('أدخل ملاحظة حول الطلب ' + id + ':', (target && target.notes) || '');
-      if (val === null) return;
-      const r = await apiCall({ action: 'admin_update_order', id, notes: val.trim() });
-      if (r.ok) {
-        if (target) target.notes = val.trim();
-        renderOrders();
-        toast('تم حفظ الملاحظة ✓');
-      }
-    }
-
-    async function deleteOrder(id) {
-      if (!confirm('واش متأكد بغيتي تمسح الطلب ' + id + ' نهائياً؟')) return;
-      const r = await apiCall({ action: 'admin_delete_order', id });
-      if (r.ok) {
-        DATA.orders = DATA.orders.filter(x => x.id !== id);
-        renderKPIs();
-        renderFilters();
-        renderOrders();
-        toast('تم حذف الطلب ' + id);
-      }
-    }
-
-    function renderStock() {
-      const byColor = {};
-      DATA.stock.forEach(s => {
-        if (!byColor[s.color]) byColor[s.color] = [];
-        byColor[s.color].push(s);
-      });
-      const grid = document.getElementById('stock-grid');
-      const colors = Object.keys(byColor);
-      if (!colors.length) {
-        grid.innerHTML = '<div class="empty">لا توجد بيانات مخزون بعد.</div>';
-        return;
-      }
-      grid.innerHTML = colors.map(color => `
-        <div class="stock-card">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="width:16px;height:16px;border-radius:50%;background:${COLOR_SWATCH[color] || '#fff'};border:1px solid rgba(255,255,255,.35);"></span>
-            <strong dir="ltr" style="font-size:14px;">${esc(color)}</strong>
-          </div>
-          ${byColor[color].map(sku => {
-            const isOut = sku.status === 'out' || sku.qty <= 0;
-            const keyId = ('q_' + color + '_' + sku.size).replace(/[^a-zA-Z0-9_]/g, '');
-            return `
-              <div class="sku-row">
-                <div class="sku-size">${esc(sku.size)}</div>
-                <div style="font-size:12px;color:var(--sil);">الكمية المتوفرة</div>
-                <input id="${keyId}" type="number" min="0" max="999" value="${sku.qty}" class="qty-inp"
-                  onchange="saveStock('${esc(color)}','${esc(sku.size)}', this.value, this.value > 0 ? 'available' : 'out')" />
-                <button class="${isOut ? 'pill-out' : 'pill-ok'}"
-                  onclick="toggleStock('${esc(color)}','${esc(sku.size)}','${keyId}', ${isOut})">
-                  ${isOut ? 'نافذ (Out)' : 'متوفر ✓'}
-                </button>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `).join('');
-    }
-
-    async function saveStock(color, size, qty, status) {
-      const r = await apiCall({ action: 'admin_update_stock', color, size, qty: Number(qty), status });
-      if (r.ok) {
-        const sku = DATA.stock.find(s => s.color === color && s.size === size);
-        if (sku) { sku.qty = r.qty; sku.status = r.status; }
-        renderStock();
-        toast(`تم تحديث مخزون ${color} (${size}) ✓`);
-      } else {
-        toast('تعذر تحديث المخزون');
-      }
-    }
-
-    function toggleStock(color, size, inputId, currentlyOut) {
-      const inp = document.getElementById(inputId);
-      if (currentlyOut) {
-        const nextQty = Math.max(1, Number(inp.value) || 5);
-        saveStock(color, size, nextQty, 'available');
-      } else {
-        saveStock(color, size, 0, 'out');
-      }
-    }
-
-    function exportCSV() {
-      const header = ['ID', 'Date', 'Name', 'Phone', 'City', 'Address', 'Items', 'Delivery', 'Total_DH', 'Status', 'Notes'];
-      const escCsv = v => '"' + String(v || '').replace(/"/g, '""') + '"';
-      const lines = [header.join(',')].concat(
-        DATA.orders.map(o => [o.id, o.date, o.name, o.phone, o.city, o.address, o.items, o.delivery, o.total, o.status, o.notes].map(escCsv).join(','))
-      );
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'SLMV_Orders_' + new Date().toISOString().slice(0,10) + '.csv';
-      a.click();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      if (API_URL) document.getElementById('inp-api').value = API_URL;
-      if (API_URL && ADMIN_KEY) {
-        showDashboard();
-      }
     });
-  </script>
+
+    /* Upload ready photos controls */
+    $('up-flat-file').addEventListener('change', e => handleUploadFile(e.target.files[0], 'flat'));
+    $('up-model-file').addEventListener('change', e => handleUploadFile(e.target.files[0], 'model'));
+    $('up-3d-enhance').addEventListener('change', e => {
+      STUDIO.enhance3D = e.target.checked;
+      if (STUDIO.flatRawImg) {
+        STUDIO.flatDataUrl = compressImageToDataUrl(STUDIO.flatRawImg, STUDIO.enhance3D);
+        $('up-flat-info').textContent = `✓ جاهزة (${Math.round(STUDIO.flatDataUrl.length / 1024)} KB)`;
+      }
+      if (STUDIO.modelRawImg) {
+        STUDIO.modelDataUrl = compressImageToDataUrl(STUDIO.modelRawImg, STUDIO.enhance3D);
+        $('up-model-info').textContent = `✓ جاهزة (${Math.round(STUDIO.modelDataUrl.length / 1024)} KB)`;
+      }
+      renderStageNow();
+    });
+
+    renderStageNow();
+  }
+
+  function setStudioHex(hex, autoName) {
+    STUDIO.hex = hex.toUpperCase();
+    $('lbl-hex').textContent = STUDIO.hex;
+    $('custom-hex').value = STUDIO.hex;
+    $('custom-hex-txt').value = STUDIO.hex;
+    if (autoName) syncAutoProductName();
+    renderStageNow();
+  }
+
+  function syncAutoProductName() {
+    const nm = `${STUDIO.baseName} / ${STUDIO.inkName}`;
+    $('prod-name').value = nm;
+    $('stage-badge-name').textContent = nm;
+  }
+
+  function compressImageToDataUrl(img, enhance3D) {
+    const maxDim = 680;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    if (enhance3D) ctx.filter = 'contrast(1.06) saturate(1.05)';
+    ctx.drawImage(img, 0, 0, w, h);
+
+    let q = 0.85;
+    let out = c.toDataURL('image/webp', q);
+    while (out.length > 128000 && q > 0.35) {
+      q -= 0.1;
+      out = c.toDataURL('image/webp', q);
+    }
+    return out;
+  }
+
+  function handleUploadFile(file, kind) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const compressed = compressImageToDataUrl(img, STUDIO.enhance3D);
+        const kb = Math.round(compressed.length / 1024);
+        if (kind === 'flat') {
+          STUDIO.flatRawImg = img;
+          STUDIO.flatDataUrl = compressed;
+          $('up-flat-info').textContent = `✓ تم التجهيز (${kb} KB)`;
+        } else {
+          STUDIO.modelRawImg = img;
+          STUDIO.modelDataUrl = compressed;
+          $('up-model-info').textContent = `✓ تم التجهيز (${kb} KB)`;
+        }
+        renderStageNow();
+        toast('تمت معالجة الصورة وتجهيزها بجودة 3D');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* PUBLISH NEW PRODUCT */
+  $('btn-publish-prod').addEventListener('click', async () => {
+    const name = ($('prod-name').value || '').trim().toUpperCase();
+    const qty = Math.max(0, Number($('prod-qty').value) || 0);
+    if (name.length < 2) {
+      toast('أدخل اسماً واضحاً للون أو المنتج');
+      return;
+    }
+
+    let publishMode = STUDIO.mode;
+    let flatImg = '';
+    let modelImg = '';
+
+    if (STUDIO.mode === 'upload') {
+      if (!STUDIO.flatDataUrl) {
+        toast('ارفع الصورة الأساسية أولاً قبل النشر');
+        return;
+      }
+      flatImg = STUDIO.flatDataUrl;
+      modelImg = STUDIO.modelDataUrl;
+    } else if (STUDIO.customPrintImg && REAL_TPL) {
+      // Bake custom PNG print onto both real 480 GSM flat & model templates!
+      publishMode = 'upload';
+      const tmp = document.createElement('canvas');
+      renderRealFlatToCanvas(tmp, REAL_TPL, STUDIO.hex, STUDIO.inkHex, STUDIO.customPrintImg);
+      flatImg = canvasToCompressedWebp(tmp, 656);
+      renderRealModelToCanvas(tmp, REAL_TPL, STUDIO.hex, STUDIO.inkHex, STUDIO.customPrintImg);
+      modelImg = canvasToCompressedWebp(tmp, 900);
+    }
+
+    const btn = $('btn-publish-prod');
+    btn.disabled = true;
+    btn.textContent = 'جاري النشر وتحديث المخزون...';
+    try {
+      const res = await api({
+        action: 'admin_add_product',
+        name,
+        hex: STUDIO.hex,
+        ink: STUDIO.inkHex,
+        mode: publishMode,
+        qty,
+        flatImg,
+        modelImg
+      });
+      if (res && res.ok) {
+        toast(`✓ تم نشر "${res.name}" في المتجر وتفعيل مخزونه تلقائياً`);
+        STUDIO.flatDataUrl = '';
+        STUDIO.modelDataUrl = '';
+        STUDIO.flatRawImg = null;
+        STUDIO.modelRawImg = null;
+        $('up-flat-info').textContent = '';
+        $('up-model-info').textContent = '';
+        await loadAllData();
+      } else {
+        toast('تعذر النشر: ' + (res && res.error ? res.error : 'تأكد من تحديث Apps Script v2'));
+      }
+    } catch {
+      toast('خطأ في الاتصال أثناء النشر');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'نشر القبية الجديدة في المتجر الآن';
+    }
+  });
+
+  function renderPublishedProducts() {
+    const list = DATA.products || [];
+    $('custom-prod-count').textContent = `${list.length} منتج مضاف`;
+    if (!list.length) {
+      $('published-products-grid').innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">لم تُضف ألواناً جديدة بعد — استخدم الاستوديو أعلاه لنشر أول لون جديد.</div>`;
+      return;
+    }
+    $('published-products-grid').innerHTML = list.map(p => {
+      const thumb = (p.mode === 'upload' && p.flatImg)
+        ? `<img src="${p.flatImg}" alt="${esc(p.name)}" />`
+        : `<div style="width:100%;height:100%;background:${esc(p.hex)};display:flex;align-items:center;justify-content:center;">
+             <span style="width:16px;height:16px;border-radius:50%;background:${esc(p.ink)};border:2px solid rgba(255,255,255,0.4);"></span>
+           </div>`;
+      return `
+        <div class="prod-item">
+          <div class="prod-head">
+            <div class="prod-thumb">${thumb}</div>
+            <div style="min-width:0;">
+              <div class="mono" style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+                ${p.mode === 'upload' ? 'صورة مرفوعة / طبعة مخصصة 3D' : 'استوديو 480 GSM'} · ${p.active ? 'ظاهر في المتجر' : 'مخفي'}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost" style="flex:1;padding:8px;font-size:12px;"
+                    onclick="toggleProduct('${esc(p.id)}', ${!p.active})">
+              ${p.active ? 'إخفاء مؤقتاً' : 'إظهار في المتجر'}
+            </button>
+            <button class="btn btn-danger" style="padding:8px 12px;font-size:12px;"
+                    onclick="deleteProduct('${esc(p.id)}', '${esc(p.name)}')">حذف</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.toggleProduct = async (id, active) => {
+    const res = await api({ action: 'admin_toggle_product', id, active });
+    if (res && res.ok) {
+      const p = DATA.products.find(x => x.id === id);
+      if (p) p.active = active;
+      renderPublishedProducts();
+      toast(active ? 'تم إظهار المنتج في المتجر' : 'تم إخفاء المنتج من المتجر');
+    }
+  };
+  window.deleteProduct = async (id, name) => {
+    if (!confirm(`حذف "${name}" نهائياً من المتجر ومن جدول المخزون؟`)) return;
+    const res = await api({ action: 'admin_delete_product', id });
+    if (res && res.ok) {
+      toast(`تم حذف ${name}`);
+      await loadAllData();
+    }
+  };
+
+  /* ==================== ANALYTICS ==================== */
+  function renderStats() {
+    const orders = DATA.orders || [];
+    const activeOrders = orders.filter(o => o.status !== 'ملغى');
+    const avg = activeOrders.length ? Math.round(activeOrders.reduce((s, o) => s + (Number(o.total) || 0), 0) / activeOrders.length) : 0;
+    const rate = orders.length ? Math.round((orders.filter(o => o.status === 'تم التسليم').length / orders.length) * 100) : 0;
+
+    $('stats-kpis').innerHTML = `
+      <div class="kpi-card"><div class="kpi-lbl">متوسط قيمة الطلب</div><div class="kpi-val mono" style="color:var(--gold);">${avg} DH</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">نسبة التسليم الناجح</div><div class="kpi-val mono" style="color:var(--green);">${rate}%</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">الألوان المتاحة حالياً</div><div class="kpi-val mono">${4 + DATA.products.filter(p => p.active).length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي القطع في المخزون</div><div class="kpi-val mono">${DATA.stock.reduce((s, r) => s + (Number(r.qty) || 0), 0)}</div></div>
+    `;
+
+    const maxSt = Math.max(1, ...STATUSES.map(st => orders.filter(o => o.status === st).length));
+    $('stats-statuses').innerHTML = STATUSES.map(st => {
+      const cnt = orders.filter(o => o.status === st).length;
+      return `
+        <div class="bar-row">
+          <span>${st}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(cnt / maxSt) * 100}%"></div></div>
+          <strong class="mono" style="text-align:left;">${cnt}</strong>
+        </div>
+      `;
+    }).join('');
+
+    const cities = {};
+    orders.forEach(o => { const c = (o.city || 'غير محدد').trim(); cities[c] = (cities[c] || 0) + 1; });
+    const topCities = Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const maxC = Math.max(1, ...(topCities.map(x => x[1])));
+    $('stats-cities').innerHTML = topCities.length
+      ? topCities.map(([c, cnt]) => `
+          <div class="bar-row">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(cnt / maxC) * 100}%"></div></div>
+            <strong class="mono" style="text-align:left;">${cnt}</strong>
+          </div>
+        `).join('')
+      : `<div style="color:var(--muted);font-size:13px;">لا توجد بيانات كافية بعد.</div>`;
+  }
+
+  /* ==================== BOOT ==================== */
+  initStudioControls();
+  if (ADMIN_KEY) {
+    tryLogin(ADMIN_KEY);
+  }
+})();
+</script>
 </body>
 </html>
