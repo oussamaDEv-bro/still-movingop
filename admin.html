@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLMV — لوحة التحكم (Admin Panel)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050506;
+      --card: #0c0d11;
+      --elev: #14161d;
+      --line: rgba(255,255,255,.09);
+      --line-hi: rgba(255,255,255,.22);
+      --txt: #ffffff;
+      --sil: #c8ccd4;
+      --mut: #848996;
+      --gold: #f3e3c3;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+      --red: #ef4444;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: radial-gradient(ellipse 75% 45% at 50% 0%, #151722 0%, var(--bg) 60%);
+      color: var(--txt);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: none; border: none; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(12,13,17,.92);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 32px 26px;
+      box-shadow: 0 28px 70px rgba(0,0,0,.75);
+    }
+    .brand-svg { height: 32px; width: auto; color: #fff; display: block; }
+    .field {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid var(--line);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .field:focus { border-color: rgba(243,227,195,.6); }
+    select.field option { background: #14161d; color: #fff; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12.5px;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: #fff; color: #050506; }
+    .btn-primary:hover { background: #e8eaef; }
+    .btn-ghost { background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--sil); }
+    .btn-ghost:hover { background: rgba(255,255,255,.12); color: #fff; border-color: var(--line-hi); }
+    .btn-gold { background: var(--gold); color: #050506; }
+    .btn-wa { background: #25d366; color: #052010; }
+    .btn-wa:hover { filter: brightness(1.08); }
+    .btn-danger { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239,68,68,.28); color: #fff; }
+
+    /* APP SHELL */
+    #app-screen { display: none; padding-bottom: 60px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(8,9,13,.86);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1320px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 22px; }
+
+    /* NAV TABS */
+    .tabs {
+      display: inline-flex; gap: 4px; padding: 4px;
+      background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 999px;
+    }
+    .tab { padding: 7px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: var(--sil); transition: all .2s; }
+    .tab.active { background: #fff; color: #050506; }
+
+    /* KPI CARDS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .kpi span { font-size: 12px; color: var(--mut); font-weight: 700; }
+    .kpi strong { font-size: 28px; font-weight: 900; line-height: 1.1; }
+    .kpi small { font-size: 11px; color: var(--sil); }
+
+    /* PANELS */
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+    }
+    .panel-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,.045); border: 1px solid var(--line); color: var(--sil); transition: all .2s;
+    }
+    .chip.active { background: #fff; color: #050506; border-color: #fff; }
+
+    /* ORDERS TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
+    th {
+      text-align: start; padding: 12px 14px; font-size: 11.5px; color: var(--mut);
+      border-bottom: 1px solid var(--line); background: rgba(255,255,255,.02); font-weight: 800;
+    }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:hover td { background: rgba(255,255,255,.025); }
+    .mono { font-family: monospace; direction: ltr; display: inline-block; }
+
+    .st-select {
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
+      border: 1px solid var(--line-hi); background: var(--elev); cursor: pointer; outline: none;
+    }
+    .st-جديد { border-color: rgba(245,158,11,.6); color: #fcd34d; }
+    .st-مؤكد { border-color: rgba(56,189,248,.6); color: #7dd3fc; }
+    .st-في-الطريق { border-color: rgba(168,85,247,.6); color: #d8b4fe; }
+    .st-تم-التسليم { border-color: rgba(34,197,94,.6); color: #86efac; }
+    .st-ملغى { border-color: rgba(239,68,68,.5); color: #fca5a5; }
+
+    /* STOCK MATRIX */
+    .stock-grid { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+    @media (min-width: 900px) { .stock-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stock-card {
+      background: rgba(255,255,255,.025); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .sku-row {
+      display: grid; grid-template-columns: 48px 1fr 96px 108px; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid var(--line);
+    }
+    .sku-size { font-family: monospace; font-size: 15px; font-weight: 900; text-align: center; }
+    .qty-inp {
+      width: 78px; padding: 6px 8px; border-radius: 9px; text-align: center; font-family: monospace; font-weight: 800;
+      background: rgba(255,255,255,.06); border: 1px solid var(--line); color: #fff;
+    }
+    .pill-ok { background: rgba(34,197,94,.16); border: 1px solid rgba(34,197,94,.45); color: #86efac; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .pill-out { background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.45); color: #fca5a5; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+
+    #toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 16px);
+      background: #181a22; border: 1px solid var(--line-hi); color: #fff;
+      padding: 10px 20px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all .25s; z-index: 99;
+      box-shadow: 0 14px 36px rgba(0,0,0,.75);
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .empty { padding: 42px 20px; text-align: center; color: var(--mut); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- SLMV Wordmark -->
+  <svg style="display:none" aria-hidden="true">
+    <defs>
+      <symbol id="slmv-wordmark" viewBox="0 0 300 78">
+        <path d="M4 64 L44 43 C54 38 55 33 45 29 L24 21 C12 16 17 5 36 3 L92 1 L56 14 C44 18 44 22 54 26 L75 34 C88 40 81 55 58 62 L0 74 L4 64 Z" fill="currentColor"/>
+        <path d="M96 9 L115 4 L100 49 L144 44 L128 58 L77 63 L96 9 Z" fill="currentColor"/>
+        <path d="M136 63 L158 7 L176 7 L185 35 L210 5 L228 5 L209 63 L193 63 L205 26 L178 53 L166 29 L152 63 L136 63 Z" fill="currentColor"/>
+        <path d="M228 8 L247 8 L251 44 L296 1 L262 63 L241 63 L228 8 Z" fill="currentColor"/>
+        <path d="M18 72 Q152 59 286 67 Q152 66 18 72 Z" fill="currentColor" opacity="0.92"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen">
+    <form class="login-box" onsubmit="doLogin(event)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <svg class="brand-svg"><use href="#slmv-wordmark"></use></svg>
+        <span style="font-size:11px;font-weight:800;color:var(--gold);padding:4px 10px;border-radius:99px;background:rgba(243,227,195,.12);border:1px solid rgba(243,227,195,.3);">ADMIN PANEL</span>
+      </div>
+      <h1 style="font-size:21px;font-weight:900;margin-bottom:6px;">تسجيل الدخول للإدارة</h1>
+      <p style="font-size:12.5px;color:var(--mut);margin-bottom:20px;">تحكّم فالطلبات الحقيقية، الحالات، والستوك مباشرة من Google Sheets.</p>
+
+      <div style="display:flex;flex-direction:column;gap:13px;">
+        <div>
+          <label style="font-size:12px;color:var(--sil);display:block;margin-bottom:5px;">رابط السيرفر (Google Apps Script URL)</label>
+          <input id="inp-api" required type="url" dir="ltr" class="field" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--sil);display:block;margin-bottom:5px;">كلمة سر الأدمن (ADMIN_KEY)</label>
+          <input id="inp-key" required type="password" dir="ltr" class="field" placeholder="••••••••" />
+        </div>
+        <div id="login-err" style="display:none;font-size:12px;color:#fca5a5;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);padding:9px 12px;border-radius:11px;"></div>
+        <button id="login-btn" type="submit" class="btn btn-primary" style="width:100%;padding:13px;">دخول للوحة التحكم ←</button>
+        <a href="./index.html" style="text-align:center;font-size:12px;color:var(--mut);margin-top:4px;">العودة للمتجر ↗</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== ADMIN DASHBOARD ==================== -->
+  <div id="app-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <svg class="brand-svg" style="height:26px;"><use href="#slmv-wordmark"></use></svg>
+          <div class="tabs">
+            <button id="tab-orders" class="tab active" onclick="switchTab('orders')">الطلبات</button>
+            <button id="tab-stock" class="tab" onclick="switchTab('stock')">المخزون (Stock)</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button onclick="loadData(true)" class="btn btn-ghost">↻ تحديث</button>
+          <a href="./index.html" target="_blank" class="btn btn-ghost">المتجر ↗</a>
+          <button onclick="logout()" class="btn btn-danger">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- KPI ROW -->
+      <section class="kpi-grid">
+        <div class="kpi">
+          <span>طلبات جديدة (قيد الانتظار)</span>
+          <strong id="k-new" style="color:var(--amber);">0</strong>
+          <small>تحتاج التأكيد بالهاتف/واتساب</small>
+        </div>
+        <div class="kpi">
+          <span>مؤكدة / في الطريق</span>
+          <strong id="k-active" style="color:var(--blue);">0</strong>
+          <small>قيد الشحن للتوصيل</small>
+        </div>
+        <div class="kpi">
+          <span>المداخيل المسلّمة (كاش)</span>
+          <strong id="k-delivered" style="color:var(--green);">0 DH</strong>
+          <small id="k-del-cnt">0 طلب مسلّم</small>
+        </div>
+        <div class="kpi">
+          <span>إجمالي المبيعات (بدون الملغاة)</span>
+          <strong id="k-total" style="color:var(--gold);">0 DH</strong>
+          <small id="k-all-cnt">0 طلب إجمالاً</small>
+        </div>
+      </section>
+
+      <!-- ORDERS SECTION -->
+      <section id="sec-orders" class="panel">
+        <div class="panel-head">
+          <div class="filter-bar" id="status-filters"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="search-inp" type="search" class="field" style="width:230px;padding:8px 13px;" placeholder="بحث بالاسم، الهاتف، المدينة، ID..." oninput="renderOrders()" />
+            <button onclick="exportCSV()" class="btn btn-gold">⬇ تصدير CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الطلب والتاريخ</th>
+                <th>الزبون والهاتف</th>
+                <th>المدينة والعنوان</th>
+                <th>المنتوجات</th>
+                <th>المبلغ</th>
+                <th>الحالة (تحديث مباشر)</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STOCK SECTION -->
+      <section id="sec-stock" class="panel" style="display:none;">
+        <div class="panel-head">
+          <div>
+            <h2 style="font-size:17px;font-weight:900;">إدارة المخزون المباشر (4 ألوان × 4 مقاسات)</h2>
+            <p style="font-size:12px;color:var(--mut);">أي مقاس كتردّو «نافذ» أو كمية 0 كيتشطّب أوتوماتيكياً فالموقع وما يقدر حتى واحد يكمونديه.</p>
+          </div>
+          <button onclick="loadData(true)" class="btn btn-ghost">↻ مزامنة المخزون</button>
+        </div>
+        <div id="stock-grid" class="stock-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast">تم التحديث</div>
+
+  <script>
+    /* Optional: paste your Apps Script URL here once so you never have to type it again */
+    const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbw6IOPcWAHhQm1XLmEJGhYX0gsCDOjlqTPm9MpAixcG_1x6BnnA0g8I03or6RjzdpGP2g/exec';
+
+    const STATUSES = ['جديد', 'مؤكد', 'في الطريق', 'تم التسليم', 'ملغى'];
+    const COLOR_SWATCH = {
+      'BLACK / WHITE': '#111114',
+      'PINK / RED': '#F28DB5',
+      'BLACK / GOLD': '#C9A86A',
+      'PINK / WHITE': '#F7B7D2'
+    };
+
+    let API_URL = localStorage.getItem('slmv_admin_api') || DEFAULT_API;
+    let ADMIN_KEY = sessionStorage.getItem('slmv_admin_key') || '';
+    let DATA = { orders: [], stock: [] };
+    let ACTIVE_FILTER = 'ALL';
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    async function apiCall(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ ...payload, key: ADMIN_KEY })
+      });
+      return res.json();
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('login-err');
+      const btn = document.getElementById('login-btn');
+      errBox.style.display = 'none';
+      API_URL = document.getElementById('inp-api').value.trim();
+      ADMIN_KEY = document.getElementById('inp-key').value.trim();
+      btn.textContent = 'جاري التحقق...';
+      btn.disabled = true;
+      try {
+        const r = await apiCall({ action: 'admin_login' });
+        if (!r.ok) {
+          errBox.textContent = r.error === 'unauthorized' ? 'كلمة السر غير صحيحة!' : ('خطأ: ' + (r.error || 'تعذر الاتصال'));
+          errBox.style.display = 'block';
+        } else {
+          localStorage.setItem('slmv_admin_api', API_URL);
+          sessionStorage.setItem('slmv_admin_key', ADMIN_KEY);
+          showDashboard();
+        }
+      } catch (ex) {
+        errBox.textContent = 'تعذر الاتصال بالرابط. تأكد من نشر Google Apps Script بصلاحية Anyone.';
+        errBox.style.display = 'block';
+      } finally {
+        btn.textContent = 'دخول للوحة التحكم ←';
+        btn.disabled = false;
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'block';
+      loadData(false);
+    }
+
+    function logout() {
+      sessionStorage.removeItem('slmv_admin_key');
+      ADMIN_KEY = '';
+      document.getElementById('app-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('inp-key').value = '';
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-orders').classList.toggle('active', tab === 'orders');
+      document.getElementById('tab-stock').classList.toggle('active', tab === 'stock');
+      document.getElementById('sec-orders').style.display = tab === 'orders' ? 'block' : 'none';
+      document.getElementById('sec-stock').style.display = tab === 'stock' ? 'block' : 'none';
+    }
+
+    async function loadData(notify) {
+      try {
+        const r = await apiCall({ action: 'admin_data' });
+        if (!r.ok) {
+          if (r.error === 'unauthorized') logout();
+          return toast('فشل تحميل البيانات');
+        }
+        DATA.orders = r.orders || [];
+        DATA.stock = r.stock || [];
+        renderKPIs();
+        renderFilters();
+        renderOrders();
+        renderStock();
+        if (notify) toast('تم تحديث البيانات بنجاح ✓');
+      } catch (e) {
+        toast('تعذر الاتصال بالسيرفر');
+      }
+    }
+
+    function renderKPIs() {
+      const o = DATA.orders;
+      const cNew = o.filter(x => x.status === 'جديد').length;
+      const cAct = o.filter(x => x.status === 'مؤكد' || x.status === 'في الطريق').length;
+      const del = o.filter(x => x.status === 'تم التسليم');
+      const nonCancel = o.filter(x => x.status !== 'ملغى');
+      const revDel = del.reduce((s, x) => s + (Number(x.total) || 0), 0);
+      const revAll = nonCancel.reduce((s, x) => s + (Number(x.total) || 0), 0);
+
+      document.getElementById('k-new').textContent = cNew;
+      document.getElementById('k-active').textContent = cAct;
+      document.getElementById('k-delivered').textContent = revDel + ' DH';
+      document.getElementById('k-del-cnt').textContent = del.length + ' طلب مسلّم';
+      document.getElementById('k-total').textContent = revAll + ' DH';
+      document.getElementById('k-all-cnt').textContent = o.length + ' طلب إجمالاً';
+    }
+
+    function renderFilters() {
+      const counts = { ALL: DATA.orders.length };
+      STATUSES.forEach(s => counts[s] = DATA.orders.filter(x => x.status === s).length);
+      const list = [['ALL', 'الكل'], ...STATUSES.map(s => [s, s])];
+      document.getElementById('status-filters').innerHTML = list.map(([k, lbl]) =>
+        `<button class="chip ${ACTIVE_FILTER === k ? 'active' : ''}" onclick="setFilter('${k}')">${lbl} (${counts[k] || 0})</button>`
+      ).join('');
+    }
+
+    function setFilter(k) {
+      ACTIVE_FILTER = k;
+      renderFilters();
+      renderOrders();
+    }
+
+    function formatWaNumber(phone) {
+      let d = String(phone || '').replace(/\D/g, '');
+      if (d.startsWith('0')) d = '212' + d.slice(1);
+      else if (d.length === 9) d = '212' + d;
+      return d;
+    }
+
+    function renderOrders() {
+      const q = document.getElementById('search-inp').value.trim().toLowerCase();
+      const rows = DATA.orders.filter(o => {
+        if (ACTIVE_FILTER !== 'ALL' && o.status !== ACTIVE_FILTER) return false;
+        if (!q) return true;
+        return [o.id, o.name, o.phone, o.city, o.address, o.items, o.notes].join(' ').toLowerCase().includes(q);
+      });
+
+      const tb = document.getElementById('orders-tbody');
+      if (!rows.length) {
+        tb.innerHTML = `<tr><td colspan="7" class="empty">لا توجد طلبات مطابقة حالياً.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = rows.map(o => {
+        const cls = 'st-' + o.status.replace(/\s+/g, '-');
+        const waMsg = encodeURIComponent(
+          `السلام عليكم ${o.name} 👋\nمعاك Still Moving بخصوص طلبك رقم ${o.id}:\n${o.items}\nالمجموع: ${o.total} DH (${o.city})\nواش نأكّدو ليك الإرسال دابا؟`
+        );
+        const waLink = `https://wa.me/${formatWaNumber(o.phone)}?text=${waMsg}`;
+        return `
+          <tr>
+            <td>
+              <strong class="mono" style="color:var(--gold);font-size:13px;">${esc(o.id)}</strong>
+              <div style="font-size:11px;color:var(--mut);">${esc(o.date)}</div>
+            </td>
+            <td>
+              <strong>${esc(o.name)}</strong>
+              <div><a href="tel:${esc(o.phone)}" class="mono" style="font-size:12px;color:var(--sil);">${esc(o.phone)}</a></div>
+            </td>
+            <td>
+              <strong>${esc(o.city)}</strong>
+              <div style="font-size:11.5px;color:var(--mut);max-width:210px;">${esc(o.address)}</div>
+            </td>
+            <td style="max-width:220px;">
+              <div style="font-size:12.5px;font-weight:700;">${esc(o.items)}</div>
+              <div style="font-size:11px;color:var(--mut);">${esc(o.delivery)}</div>
+            </td>
+            <td><strong class="mono" style="font-size:14px;">${o.total} DH</strong></td>
+            <td>
+              <select class="st-select ${cls}" onchange="updateOrderStatus('${esc(o.id)}', this.value, this)">
+                ${STATUSES.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-wa" style="padding:6px 11px;font-size:11.5px;">واتساب</a>
+                <button onclick="editNote('${esc(o.id)}')" class="btn btn-ghost" style="padding:6px 10px;font-size:11.5px;" title="ملاحظة">✎${o.notes ? '•' : ''}</button>
+                <button onclick="deleteOrder('${esc(o.id)}')" class="btn btn-danger" style="padding:6px 10px;font-size:11.5px;" title="حذف">✕</button>
+              </div>
+              ${o.notes ? `<div style="font-size:11px;color:var(--gold);margin-top:5px;">📝 ${esc(o.notes)}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function updateOrderStatus(id, status, selEl) {
+      selEl.disabled = true;
+      try {
+        const r = await apiCall({ action: 'admin_update_order', id, status });
+        if (r.ok) {
+          const target = DATA.orders.find(x => x.id === id);
+          if (target) target.status = status;
+          renderKPIs();
+          renderFilters();
+          renderOrders();
+          toast(`تم تحديث ${id} إلى «${status}» ✓`);
+        } else {
+          toast('فشل التحديث');
+        }
+      } catch (e) {
+        toast('خطأ في الاتصال');
+      } finally {
+        selEl.disabled = false;
+      }
+    }
+
+    async function editNote(id) {
+      const target = DATA.orders.find(x => x.id === id);
+      const val = prompt('أدخل ملاحظة حول الطلب ' + id + ':', (target && target.notes) || '');
+      if (val === null) return;
+      const r = await apiCall({ action: 'admin_update_order', id, notes: val.trim() });
+      if (r.ok) {
+        if (target) target.notes = val.trim();
+        renderOrders();
+        toast('تم حفظ الملاحظة ✓');
+      }
+    }
+
+    async function deleteOrder(id) {
+      if (!confirm('واش متأكد بغيتي تمسح الطلب ' + id + ' نهائياً؟')) return;
+      const r = await apiCall({ action: 'admin_delete_order', id });
+      if (r.ok) {
+        DATA.orders = DATA.orders.filter(x => x.id !== id);
+        renderKPIs();
+        renderFilters();
+        renderOrders();
+        toast('تم حذف الطلب ' + id);
+      }
+    }
+
+    function renderStock() {
+      const byColor = {};
+      DATA.stock.forEach(s => {
+        if (!byColor[s.color]) byColor[s.color] = [];
+        byColor[s.color].push(s);
+      });
+      const grid = document.getElementById('stock-grid');
+      const colors = Object.keys(byColor);
+      if (!colors.length) {
+        grid.innerHTML = '<div class="empty">لا توجد بيانات مخزون بعد.</div>';
+        return;
+      }
+      grid.innerHTML = colors.map(color => `
+        <div class="stock-card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="width:16px;height:16px;border-radius:50%;background:${COLOR_SWATCH[color] || '#fff'};border:1px solid rgba(255,255,255,.35);"></span>
+            <strong dir="ltr" style="font-size:14px;">${esc(color)}</strong>
+          </div>
+          ${byColor[color].map(sku => {
+            const isOut = sku.status === 'out' || sku.qty <= 0;
+            const keyId = ('q_' + color + '_' + sku.size).replace(/[^a-zA-Z0-9_]/g, '');
+            return `
+              <div class="sku-row">
+                <div class="sku-size">${esc(sku.size)}</div>
+                <div style="font-size:12px;color:var(--sil);">الكمية المتوفرة</div>
+                <input id="${keyId}" type="number" min="0" max="999" value="${sku.qty}" class="qty-inp"
+                  onchange="saveStock('${esc(color)}','${esc(sku.size)}', this.value, this.value > 0 ? 'available' : 'out')" />
+                <button class="${isOut ? 'pill-out' : 'pill-ok'}"
+                  onclick="toggleStock('${esc(color)}','${esc(sku.size)}','${keyId}', ${isOut})">
+                  ${isOut ? 'نافذ (Out)' : 'متوفر ✓'}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    async function saveStock(color, size, qty, status) {
+      const r = await apiCall({ action: 'admin_update_stock', color, size, qty: Number(qty), status });
+      if (r.ok) {
+        const sku = DATA.stock.find(s => s.color === color && s.size === size);
+        if (sku) { sku.qty = r.qty; sku.status = r.status; }
+        renderStock();
+        toast(`تم تحديث مخزون ${color} (${size}) ✓`);
+      } else {
+        toast('تعذر تحديث المخزون');
+      }
+    }
+
+    function toggleStock(color, size, inputId, currentlyOut) {
+      const inp = document.getElementById(inputId);
+      if (currentlyOut) {
+        const nextQty = Math.max(1, Number(inp.value) || 5);
+        saveStock(color, size, nextQty, 'available');
+      } else {
+        saveStock(color, size, 0, 'out');
+      }
+    }
+
+    function exportCSV() {
+      const header = ['ID', 'Date', 'Name', 'Phone', 'City', 'Address', 'Items', 'Delivery', 'Total_DH', 'Status', 'Notes'];
+      const escCsv = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const lines = [header.join(',')].concat(
+        DATA.orders.map(o => [o.id, o.date, o.name, o.phone, o.city, o.address, o.items, o.delivery, o.total, o.status, o.notes].map(escCsv).join(','))
+      );
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'SLMV_Orders_' + new Date().toISOString().slice(0,10) + '.csv';
+      a.click();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (API_URL) document.getElementById('inp-api').value = API_URL;
+      if (API_URL && ADMIN_KEY) {
+        showDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
