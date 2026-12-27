@@ -1,24 +1,30 @@
 /*!
  * ============================================================================
- * STILL MOVING (SLMV) — Pro Cart UX + 3D Unlimited Products Engine (Drop-in)
+ * STILL MOVING (SLMV) — Pro Cart UX + 3D Unlimited Products Engine v2
  * ============================================================================
- * Drop ONE line before </body> in index.html:
- *   <script src="slmv-upgrade.js"></script>
- * Zero edits to any existing script or line in index.html.
+ * Drop-in upgrade for index.html (zero edits to existing store logic):
+ *   1. Luxury SVG shopping bag icon in header + golden bounce counter
+ *   2. Clean "أضف إلى السلة" + bag icon on all CTA buttons (no price clutter)
+ *   3. Silent Add-to-Cart (increments bag; click bag to open checkout)
+ *   4. Live Google Sheets products loader (fixed API scope!) + automatic
+ *      480 GSM flat & on-model mannequin synthesis for EVERY added product
  * ============================================================================
  */
 (() => {
   'use strict';
 
-  /* Safe getters for top-level `const` bindings declared in index.html */
+  const SLMV_API_URL = 'https://script.google.com/macros/s/AKfycbw6IOPcWAHhQm1XLmEJGhYX0gsCDOjlqTPm9MpAixcG_1x6BnnA0g8I03or6RjzdpGP2g/exec';
+
+  /* Safe getters for top-level bindings declared in index.html */
   const getState     = () => (typeof state     !== 'undefined' ? state     : null);
   const getColorways = () => (typeof COLORWAYS !== 'undefined' ? COLORWAYS : null);
   const getDropItems = () => (typeof DROP_ITEMS!== 'undefined' ? DROP_ITEMS: null);
   const getIMG       = () => (typeof IMG       !== 'undefined' ? IMG       : null);
   const getI18N      = () => (typeof I18N      !== 'undefined' ? I18N      : null);
-  const getApiUrl    = () => (typeof SLMV_API  !== 'undefined' ? SLMV_API  : null);
+  const getApiUrl    = () => (typeof SLMV_API  !== 'undefined' && SLMV_API ? SLMV_API : SLMV_API_URL);
 
   let _slmvOutSet = null;
+  let _lastSyncAt = 0;
 
   /* ---------- 1. LUXURY SVG ICONS ---------- */
   const BAG_HEADER_SVG = `
@@ -249,14 +255,12 @@
   function upgradeAllAddButtons() {
     upgradeHeaderBag();
 
-    // A) Showroom main CTA button (removes "— 249 DH", keeps icon + "أضف إلى السلة")
     const studioSpan = document.querySelector('[data-i18n="btn_add_bag"]');
     if (studioSpan) {
       const btn = studioSpan.closest('button');
       if (btn) styleSingleAddButton(btn, 'btn_add_bag');
     }
 
-    // B) Fit studio CTA button (removes "(249 DH)", adds bag icon)
     const fitSpan = document.querySelector('[data-i18n="fit_apply"]');
     if (fitSpan) {
       const btn = fitSpan.closest('button');
@@ -269,18 +273,15 @@
       }
     }
 
-    // C) Collection Grid cards ("أضف — 249 DH" -> Bag Icon + "أضف إلى السلة")
     document.querySelectorAll('#collection-grid .drop-card button.btn-primary').forEach(btn => {
       styleSingleAddButton(btn, null);
     });
 
-    // D) Sticky Quick Bar button
     const quickBtn = document.querySelector('#x-quick button.btn-primary');
     if (quickBtn) {
       styleSingleAddButton(quickBtn, null);
     }
 
-    // E) Dual-tone swatch dots in Showroom (Fabric ring + Print ink dot)
     const colors = getColorways();
     if (Array.isArray(colors)) {
       const btns = document.querySelectorAll('#colorway-grid .swatch-btn');
@@ -296,7 +297,6 @@
       });
     }
 
-    // F) Add NEW DROP pill on newly published Studio cards
     const drops = getDropItems();
     if (Array.isArray(drops)) {
       document.querySelectorAll('#collection-grid .drop-card').forEach((card, idx) => {
@@ -313,7 +313,6 @@
       });
     }
 
-    // G) Re-apply stock locks if synced
     if (_slmvOutSet) applyExtraStockLocks(_slmvOutSet);
   }
 
@@ -392,7 +391,7 @@
     wrapAfter('setCurrency', upgradeAllAddButtons);
   }
 
-  /* ---------- 7. REAL-TIME 480 GSM PIXEL RECOLOR ENGINE (STUDIO MODE) ---------- */
+  /* ---------- 7. REAL-TIME 480 GSM PIXEL RECOLOR ENGINE (FLAT + MANNEQUIN) ---------- */
   function hexToRgb(hex) {
     const h = String(hex || '#181920').replace('#', '').trim();
     const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0');
@@ -590,7 +589,11 @@
   }
 
   /* ---------- 8. LIVE CUSTOM PRODUCTS SYNC FROM GOOGLE SHEETS ---------- */
-  async function syncCustomProducts() {
+  async function syncCustomProducts(force) {
+    const now = Date.now();
+    if (!force && now - _lastSyncAt < 12000) return;
+    _lastSyncAt = now;
+
     const api = getApiUrl();
     const colors = getColorways();
     const drops = getDropItems();
@@ -606,7 +609,8 @@
       const data = await resp.json();
       if (!data || !data.ok || !Array.isArray(data.products) || !data.products.length) return;
 
-      const needsStudioTpl = data.products.some(p => p.mode !== 'upload' || !p.flatImg);
+      /* Load real 480 GSM templates whenever any product needs flat OR auto-mannequin synthesis */
+      const needsStudioTpl = data.products.some(p => p.mode !== 'upload' || !p.flatImg || !p.modelImg);
       const tpl = needsStudioTpl ? await getBaseTemplates() : null;
 
       let addedAny = false;
@@ -614,15 +618,21 @@
         if (!p.id || !p.name) continue;
         if (colors.some(c => c.id === p.id)) continue;
 
+        const fabHex = p.hex || '#181920';
+        const inkHex = p.ink || '#FFFFFF';
+
         let flatSrc = '';
         let modelSrc = '';
 
         if (p.mode === 'upload' && p.flatImg) {
           flatSrc = p.flatImg;
-          modelSrc = p.modelImg || p.flatImg;
+          /* If admin uploaded a model photo, use it; otherwise auto-generate the real 480 GSM mannequin wearing it! */
+          modelSrc = p.modelImg
+            ? p.modelImg
+            : (tpl ? renderStudioModel(tpl, fabHex, inkHex) : p.flatImg);
         } else if (tpl) {
-          flatSrc = renderStudioFlat(tpl, p.hex || '#181920', p.ink || '#FFFFFF');
-          modelSrc = renderStudioModel(tpl, p.hex || '#181920', p.ink || '#FFFFFF');
+          flatSrc = renderStudioFlat(tpl, fabHex, inkHex);
+          modelSrc = renderStudioModel(tpl, fabHex, inkHex);
         } else {
           flatSrc = imgs.flat_obsidian;
           modelSrc = imgs.model_obsidian;
@@ -634,10 +644,10 @@
         colors.push({
           id: p.id,
           name: p.name,
-          hex: p.hex || '#181920',
-          hi: shiftHex(p.hex || '#181920', 34),
-          lo: shiftHex(p.hex || '#181920', -28),
-          ink: p.ink || '#FFFFFF',
+          hex: fabHex,
+          hi: shiftHex(fabHex, 34),
+          lo: shiftHex(fabHex, -28),
+          ink: inkHex,
           isNew: true
         });
 
@@ -717,7 +727,10 @@
     hookCartBehavior();
     hookRenderers();
     upgradeAllAddButtons();
-    syncCustomProducts();
+    syncCustomProducts(true);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncCustomProducts(false);
+    });
   }
 
   if (document.readyState === 'loading') {

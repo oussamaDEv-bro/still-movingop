@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
+      color-scheme: dark;
       --bg: #060608;
       --card: rgba(18, 19, 24, 0.88);
       --border: rgba(255, 255, 255, 0.08);
@@ -18,6 +19,7 @@
       --gold: #e8c87a;
       --gold-soft: rgba(232, 200, 122, 0.14);
       --green: #34d399;
+      --wa: #25d366;
       --red: #f87171;
       --blue: #60a5fa;
       --purple: #c084fc;
@@ -39,6 +41,23 @@
     button, input, select, textarea { font-family: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: none; }
     .mono { font-family: 'Space Grotesk', monospace; direction: ltr; display: inline-block; }
+
+    /* FIX: Dark native dropdown menus (never white-on-white!) */
+    select.inp {
+      background-color: #151720;
+      color: #f5f5f7;
+      color-scheme: dark;
+      cursor: pointer;
+    }
+    select.inp option {
+      background-color: #14161e;
+      color: #f5f5f7;
+    }
+    select.inp option:checked,
+    select.inp option:hover {
+      background-color: #242838;
+      color: #e8c87a;
+    }
 
     /* LOGIN SCREEN */
     #login-screen {
@@ -91,7 +110,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       padding: 11px 18px;
       border-radius: 12px;
       font-size: 13px;
@@ -107,6 +126,17 @@
     .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .btn-white { background: #fff; color: #070709; }
     .btn-white:hover { background: #e8e9ee; }
+    .btn-wa {
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid rgba(37, 211, 102, 0.45);
+      color: #4ade80;
+    }
+    .btn-wa:hover {
+      background: #25d366;
+      border-color: #25d366;
+      color: #04130a;
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.28);
+    }
     .btn-ghost {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
@@ -506,6 +536,14 @@
       color: var(--muted);
     }
     .range-row input[type="range"] { accent-color: var(--gold); }
+    .auto-mannequin-bar {
+      background: rgba(52, 211, 153, 0.06);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: grid;
+      gap: 9px;
+    }
 
     .prod-list-grid {
       display: grid;
@@ -677,7 +715,7 @@
           <div class="glass">
             <h2 style="font-size:18px;font-weight:900;margin-bottom:4px;">استوديو إضافة وتخصيص القبّيات 3D</h2>
             <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
-              تلوين مباشر على صور القبية الحقيقية 480 GSM (التصميم + العارض) بنفس حواف وجودة المتجر، مع إمكانية وضع طبعة إضافية أو رفع صورة جاهزة لإضافة +10 ألوان.
+              أي قبية تضيفها (سواء بالتلوين أو برفع صورة جاهزة) كيتجهّز ليها تلقائياً المجسم على العارض (Model) وكتزاد كخيار قابل للتبديل في المعاينة وفي قسم المنتجات تحت.
             </p>
 
             <div class="mode-switch">
@@ -743,8 +781,8 @@
               </div>
             </div>
 
-            <!-- MODE B: UPLOAD READY PHOTO -> AUTO 3D -->
-            <div id="upload-mode-panel" style="display:none;gap:14px;">
+            <!-- MODE B: UPLOAD READY PHOTO -> AUTO BG REMOVE + AUTO MANNEQUIN -->
+            <div id="upload-mode-panel" style="display:none;gap:13px;">
               <div>
                 <div class="field-lbl">
                   <span>1. صورة القبية الأساسية (إلزامي — PNG/JPG/WebP)</span>
@@ -752,33 +790,56 @@
                 </div>
                 <label class="drop-zone" for="up-flat-file">
                   <div style="font-weight:800;font-size:13px;">اضغط لاختيار صورة القبية (أو اسحبها هنا)</div>
-                  <div style="font-size:11px;color:var(--muted);margin-top:4px;">يتم تطبيق إضاءة وعمق الاستوديو 3D وضغطها تلقائياً لتشتغل بسلاسة فالمتجر</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:4px;">يتم تفريغ الخلفية البيضاء وتوليد المجسم على العارض (Model) تلقائياً</div>
                 </label>
                 <input id="up-flat-file" type="file" accept="image/*" hidden />
               </div>
 
               <div>
                 <div class="field-lbl">
-                  <span>2. صورة ملبوسة على العارض (اختياري)</span>
+                  <span>2. صورة ملبوسة على العارض (اختياري — يُولّد تلقائياً إذا تُركت فارغة)</span>
                   <span id="up-model-info" style="color:var(--green);font-size:11px;"></span>
                 </div>
-                <label class="drop-zone" for="up-model-file" style="padding:12px;">
-                  <div style="font-weight:700;font-size:12px;">رفع صورة العارض (أو اتركها فارغة لاستعمال الصورة الأساسية)</div>
+                <label class="drop-zone" for="up-model-file" style="padding:11px;">
+                  <div style="font-weight:700;font-size:12px;">رفع صورة عارض خاصة (أو اتركها فارغة لتوليد المجسم أوتوماتيكياً)</div>
                 </label>
                 <input id="up-model-file" type="file" accept="image/*" hidden />
               </div>
 
-              <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;">
-                <input id="up-3d-enhance" type="checkbox" checked />
-                تفعيل معالجة الإضاءة وتعميق الحواف 3D تلقائياً على الصورة المرفوعة
-              </label>
+              <div class="auto-mannequin-bar">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:12px;font-weight:800;color:var(--green);">✓ تجهيز المجسم على العارض تلقائياً</span>
+                  <button type="button" class="hud-tag" style="padding:3px 10px;border-color:rgba(52,211,153,0.45);color:var(--green);" onclick="setStageView('model')">معاينة على العارض ↗</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);">
+                  <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <span>لون المجسم:</span>
+                    <input id="up-mannequin-hex" type="color" value="#a7abb4" style="width:30px;height:24px;border:none;background:none;cursor:pointer;" />
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <span>لون الطبعة على المجسم:</span>
+                    <input id="up-mannequin-ink" type="color" value="#111114" style="width:30px;height:24px;border:none;background:none;cursor:pointer;" />
+                  </label>
+                </div>
+              </div>
+
+              <div style="display:grid;gap:8px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;">
+                  <input id="up-remove-bg" type="checkbox" checked />
+                  إزالة الخلفية البيضاء تلقائياً (باش تبان القبية مقطّعة نقيّة بلا كادر أبيض)
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;">
+                  <input id="up-3d-enhance" type="checkbox" checked />
+                  تفعيل معالجة الإضاءة وتعميق الحواف 3D تلقائياً على الصورة المرفوعة
+                </label>
+              </div>
             </div>
 
             <!-- COMMON FIELDS -->
             <div style="display:grid;grid-template-columns:1.5fr 0.8fr;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
               <div>
                 <div class="field-lbl"><span>اسم اللون في المتجر</span></div>
-                <input id="prod-name" type="text" class="inp mono" value="NAVY / GOLD" placeholder="مثال: NAVY / GOLD" />
+                <input id="prod-name" type="text" class="inp mono" value="NAVY / GOLD" placeholder="مثال: ASH GREY / BLACK" />
               </div>
               <div>
                 <div class="field-lbl"><span>المخزون الأولي لكل مقاس</span></div>
@@ -843,6 +904,8 @@
   const SLMV_API = 'https://script.google.com/macros/s/AKfycbw6IOPcWAHhQm1XLmEJGhYX0gsCDOjlqTPm9MpAixcG_1x6BnnA0g8I03or6RjzdpGP2g/exec';
   const STATUSES = ['جديد', 'مؤكد', 'في الطريق', 'تم التسليم', 'ملغى'];
 
+  const WA_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.78 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.68-.62-2.96-1.28-4.89-4.27-5.04-4.47-.14-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.14.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.37 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.29.4-.24.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.13.07.72-.17 1.4Z"/></svg>`;
+
   const PRESET_COLORS = [
     { name: 'NAVY',      hex: '#14243D' },
     { name: 'FOREST',    hex: '#163427' },
@@ -861,11 +924,11 @@
   let ADMIN_KEY = sessionStorage.getItem('slmv_admin_key') || '';
   let DATA = { orders: [], stock: [], products: [] };
   let activeFilter = 'ALL';
-  let REAL_TPL = null; // Loaded live from ./index.html (exact 480 GSM photos!)
+  let REAL_TPL = null;
 
   const STUDIO = {
     mode: 'studio',
-    view: 'flat', // 'flat' | 'model'
+    view: 'flat',
     baseName: 'NAVY',
     hex: '#14243D',
     inkName: 'GOLD',
@@ -873,11 +936,13 @@
     flatDataUrl: '',
     modelDataUrl: '',
     flatRawImg: null,
+    flatCleanCanvas: null,
     modelRawImg: null,
     customPrintImg: null,
     prX: 50,
     prY: 44,
     prS: 28,
+    removeBg: true,
     enhance3D: true
   };
 
@@ -892,6 +957,17 @@
   }
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function fmtOrderDate(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 16);
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} · ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    return s.slice(0, 24);
   }
   async function api(payload) {
     const r = await fetch(SLMV_API, {
@@ -1071,7 +1147,7 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong class="mono" style="color:var(--gold);">${esc(o.id)}</strong>
               <span class="badge st-${esc(o.status)}">${esc(o.status)}</span>
-              <span class="mono" style="font-size:11px;color:var(--muted);">${esc(o.date)}</span>
+              <span class="mono" style="font-size:11px;color:var(--muted);">${esc(fmtOrderDate(o.date))}</span>
             </div>
             <div style="font-weight:800;margin-top:6px;">${esc(o.name)} — <span class="mono" style="color:var(--muted);">${esc(o.phone)}</span></div>
             <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(o.city)} · ${esc(o.address)}</div>
@@ -1092,7 +1168,7 @@
                     onchange="updateOrderStatus('${esc(o.id)}', this.value)">
               ${STATUSES.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}
             </select>
-            <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-white" style="padding:8px 12px;text-decoration:none;font-size:12px;">واتساب</a>
+            <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-wa" style="padding:8px 12px;text-decoration:none;font-size:12px;">${WA_ICON_SVG}<span>واتساب</span></a>
             <button class="btn btn-danger" style="padding:8px 11px;font-size:12px;" onclick="deleteOrder('${esc(o.id)}')">حذف</button>
           </div>
         </div>
@@ -1195,6 +1271,10 @@
     h = String(h || '#14243D').replace('#', '').trim();
     if (h.length === 3) h = h.split('').map(c => c + c).join('');
     return [parseInt(h.slice(0,2),16)||20, parseInt(h.slice(2,4),16)||36, parseInt(h.slice(4,6),16)||61];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return ('#' + c(r) + c(g) + c(b)).toUpperCase();
   }
 
   function renderRealFlatToCanvas(cv, tpl, fabHex, inkHex, customPrint) {
@@ -1340,21 +1420,159 @@
     }
   }
 
-  function drawUploadedPreviewToCanvas(cv, img, enhance3D) {
+  /* ==================== AUTO WHITE-BG REMOVAL + COLOR DETECTION ==================== */
+  function buildCleanUploadedCanvas(img, removeBg, enhance3D) {
+    const maxDim = 680;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (enhance3D) ctx.filter = 'contrast(1.05) saturate(1.04)';
+    ctx.drawImage(img, 0, 0, w, h);
+    ctx.filter = 'none';
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+
+    if (removeBg) {
+      const corners = [0, w - 1, (h - 1) * w, (h - 1) * w + (w - 1)];
+      let transparentCorners = 0;
+      let bgR = 0, bgG = 0, bgB = 0;
+      corners.forEach(idx => {
+        const p = idx * 4;
+        if (d[p + 3] < 25) transparentCorners++;
+        bgR += d[p]; bgG += d[p + 1]; bgB += d[p + 2];
+      });
+      bgR /= 4; bgG /= 4; bgB /= 4;
+
+      if (transparentCorners < 4) {
+        let maxCornerSpread = 0;
+        corners.forEach(idx => {
+          const p = idx * 4;
+          const dist = Math.hypot(d[p] - bgR, d[p + 1] - bgG, d[p + 2] - bgB);
+          if (dist > maxCornerSpread) maxCornerSpread = dist;
+        });
+
+        const avgBright = (bgR + bgG + bgB) / 3;
+        if ((maxCornerSpread < 45 && avgBright > 195) || maxCornerSpread < 24) {
+          const total = w * h;
+          const visited = new Uint8Array(total);
+          const queue = new Int32Array(total);
+          let head = 0, tail = 0;
+          const tol = 36;
+
+          const tryPush = idx => {
+            if (visited[idx]) return;
+            const p = idx * 4;
+            if (d[p + 3] < 20) { visited[idx] = 1; queue[tail++] = idx; return; }
+            const dist = Math.hypot(d[p] - bgR, d[p + 1] - bgG, d[p + 2] - bgB);
+            if (dist <= tol) {
+              visited[idx] = 1;
+              d[p + 3] = 0;
+              queue[tail++] = idx;
+            }
+          };
+
+          for (let x = 0; x < w; x++) { tryPush(x); tryPush((h - 1) * w + x); }
+          for (let y = 1; y < h - 1; y++) { tryPush(y * w); tryPush(y * w + (w - 1)); }
+
+          while (head < tail) {
+            const cur = queue[head++];
+            const cx = cur % w, cy = (cur / w) | 0;
+            if (cx > 0) tryPush(cur - 1);
+            if (cx < w - 1) tryPush(cur + 1);
+            if (cy > 0) tryPush(cur - w);
+            if (cy < h - 1) tryPush(cur + w);
+          }
+
+          /* Soft edge feathering to remove any white halo */
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              if (visited[idx]) continue;
+              if (visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w]) {
+                const p = idx * 4;
+                const dist = Math.hypot(d[p] - bgR, d[p + 1] - bgG, d[p + 2] - bgB);
+                if (dist < 68) {
+                  d[p + 3] = Math.round(d[p + 3] * Math.max(0, (dist - 24) / 44));
+                }
+              }
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+      }
+    }
+
+    return c;
+  }
+
+  function detectHoodieColorsFromCanvas(c) {
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const rs = [], gs = [], bs = [];
+    for (let i = 0; i < d.length; i += 16) {
+      if (d[i + 3] > 200) {
+        rs.push(d[i]); gs.push(d[i + 1]); bs.push(d[i + 2]);
+      }
+    }
+    if (!rs.length) return { hex: '#A7ABB4', ink: '#111114' };
+    rs.sort((a, b) => a - b);
+    gs.sort((a, b) => a - b);
+    bs.sort((a, b) => a - b);
+    const mid = (rs.length / 2) | 0;
+    const mr = rs[mid], mg = gs[mid], mb = bs[mid];
+    const hex = rgbToHex(mr, mg, mb);
+    const fabLum = 0.299 * mr + 0.587 * mg + 0.114 * mb;
+
+    /* Detect contrasting print ink */
+    let darkCnt = 0, lightCnt = 0, redCnt = 0, goldCnt = 0;
+    for (let i = 0; i < d.length; i += 16) {
+      if (d[i + 3] <= 200) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const dist = Math.hypot(r - mr, g - mg, b - mb);
+      if (dist < 62) continue;
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (r - g > 48 && r > 90 && b < 110) redCnt++;
+      else if (r > 165 && g > 135 && r - b > 45) goldCnt++;
+      else if (lum < 68) darkCnt++;
+      else if (lum > 205) lightCnt++;
+    }
+
+    let ink = fabLum > 115 ? '#111114' : '#FFFFFF';
+    if (fabLum > 115) {
+      if (redCnt > darkCnt * 0.7 && redCnt > 25) ink = '#85052C';
+      else if (darkCnt > lightCnt) ink = '#111114';
+      else if (lightCnt > 35) ink = '#FFFFFF';
+    } else {
+      if (goldCnt > lightCnt * 0.65 && goldCnt > 25) ink = '#E8C87A';
+      else if (redCnt > lightCnt * 0.65 && redCnt > 25) ink = '#85052C';
+      else ink = '#FFFFFF';
+    }
+
+    return { hex, ink };
+  }
+
+  function drawUploadedPreviewToCanvas(cv, srcCanvasOrImg, enhance3D) {
     cv.width = 620;
     cv.height = 660;
     const ctx = cv.getContext('2d');
     const W = cv.width, H = cv.height;
     ctx.clearRect(0, 0, W, H);
+    const sw = srcCanvasOrImg.naturalWidth || srcCanvasOrImg.width;
+    const shh = srcCanvasOrImg.naturalHeight || srcCanvasOrImg.height;
     const pad = 28;
-    const scale = Math.min((W - pad*2) / img.naturalWidth, (H - pad*2) / img.naturalHeight);
-    const dw = img.naturalWidth * scale;
-    const dh = img.naturalHeight * scale;
+    const scale = Math.min((W - pad * 2) / sw, (H - pad * 2) / shh);
+    const dw = sw * scale;
+    const dh = shh * scale;
     const dx = (W - dw) / 2;
     const dy = (H - dh) / 2;
 
     if (enhance3D) {
-      const sh = ctx.createRadialGradient(W/2, dy + dh - 8, 14, W/2, dy + dh - 8, dw * 0.45);
+      const sh = ctx.createRadialGradient(W / 2, dy + dh - 8, 14, W / 2, dy + dh - 8, dw * 0.45);
       sh.addColorStop(0, 'rgba(0,0,0,0.58)');
       sh.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sh;
@@ -1363,12 +1581,11 @@
 
     ctx.save();
     if (enhance3D) {
-      ctx.filter = 'contrast(1.06) saturate(1.05)';
       ctx.shadowColor = 'rgba(0,0,0,0.55)';
       ctx.shadowBlur = 24;
       ctx.shadowOffsetY = 14;
     }
-    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.drawImage(srcCanvasOrImg, dx, dy, dw, dh);
     ctx.restore();
   }
 
@@ -1398,9 +1615,21 @@
   function renderStageNow() {
     const cv = $('studio-preview-canvas');
     if (STUDIO.mode === 'upload') {
-      const img = (STUDIO.view === 'model' && STUDIO.modelRawImg) ? STUDIO.modelRawImg : STUDIO.flatRawImg;
-      if (img) drawUploadedPreviewToCanvas(cv, img, STUDIO.enhance3D);
-      else drawFallbackSwatch(cv);
+      if (STUDIO.view === 'model') {
+        if (STUDIO.modelRawImg) {
+          drawUploadedPreviewToCanvas(cv, STUDIO.modelRawImg, STUDIO.enhance3D);
+        } else if (REAL_TPL) {
+          /* Auto-generated 480 GSM mannequin wearing the uploaded hoodie color & print! */
+          renderRealModelToCanvas(cv, REAL_TPL, STUDIO.hex, STUDIO.inkHex, null);
+        } else if (STUDIO.flatCleanCanvas) {
+          drawUploadedPreviewToCanvas(cv, STUDIO.flatCleanCanvas, STUDIO.enhance3D);
+        } else {
+          drawFallbackSwatch(cv);
+        }
+      } else {
+        if (STUDIO.flatCleanCanvas) drawUploadedPreviewToCanvas(cv, STUDIO.flatCleanCanvas, STUDIO.enhance3D);
+        else drawFallbackSwatch(cv);
+      }
       return;
     }
 
@@ -1415,7 +1644,6 @@
     }
   }
 
-  /* Export compressed WebP dataURL from a rendered canvas (fits cleanly in Google Sheets) */
   function canvasToCompressedWebp(cv, maxDim) {
     const scale = Math.min(1, maxDim / Math.max(cv.width, cv.height));
     const out = document.createElement('canvas');
@@ -1469,6 +1697,21 @@
     renderStageNow();
   };
 
+  function reprocessUploadedFlat() {
+    if (!STUDIO.flatRawImg) return;
+    STUDIO.flatCleanCanvas = buildCleanUploadedCanvas(STUDIO.flatRawImg, STUDIO.removeBg, STUDIO.enhance3D);
+    STUDIO.flatDataUrl = canvasToCompressedWebp(STUDIO.flatCleanCanvas, 680);
+    const kb = Math.round(STUDIO.flatDataUrl.length / 1024);
+    $('up-flat-info').textContent = `✓ جاهزة بلا خلفية (${kb} KB)`;
+
+    const detected = detectHoodieColorsFromCanvas(STUDIO.flatCleanCanvas);
+    STUDIO.hex = detected.hex;
+    STUDIO.inkHex = detected.ink;
+    $('up-mannequin-hex').value = detected.hex;
+    $('up-mannequin-ink').value = detected.ink;
+    renderStageNow();
+  }
+
   function initStudioControls() {
     $('preset-swatches').innerHTML = PRESET_COLORS.map((c, idx) => `
       <button type="button" class="sw-chip ${idx === 0 ? 'active' : ''}" title="${c.name}"
@@ -1507,6 +1750,18 @@
 
     $('prod-name').addEventListener('input', e => {
       $('stage-badge-name').textContent = e.target.value.trim().toUpperCase() || 'NEW EDITION';
+    });
+
+    /* Upload mannequin color fine-tuners */
+    $('up-mannequin-hex').addEventListener('input', e => {
+      STUDIO.hex = e.target.value.toUpperCase();
+      if (STUDIO.view !== 'model') setStageView('model');
+      else renderStageNow();
+    });
+    $('up-mannequin-ink').addEventListener('input', e => {
+      STUDIO.inkHex = e.target.value.toUpperCase();
+      if (STUDIO.view !== 'model') setStageView('model');
+      else renderStageNow();
     });
 
     /* Custom print PNG overlay controls */
@@ -1550,12 +1805,13 @@
     /* Upload ready photos controls */
     $('up-flat-file').addEventListener('change', e => handleUploadFile(e.target.files[0], 'flat'));
     $('up-model-file').addEventListener('change', e => handleUploadFile(e.target.files[0], 'model'));
+    $('up-remove-bg').addEventListener('change', e => {
+      STUDIO.removeBg = e.target.checked;
+      reprocessUploadedFlat();
+    });
     $('up-3d-enhance').addEventListener('change', e => {
       STUDIO.enhance3D = e.target.checked;
-      if (STUDIO.flatRawImg) {
-        STUDIO.flatDataUrl = compressImageToDataUrl(STUDIO.flatRawImg, STUDIO.enhance3D);
-        $('up-flat-info').textContent = `✓ جاهزة (${Math.round(STUDIO.flatDataUrl.length / 1024)} KB)`;
-      }
+      reprocessUploadedFlat();
       if (STUDIO.modelRawImg) {
         STUDIO.modelDataUrl = compressImageToDataUrl(STUDIO.modelRawImg, STUDIO.enhance3D);
         $('up-model-info').textContent = `✓ جاهزة (${Math.round(STUDIO.modelDataUrl.length / 1024)} KB)`;
@@ -1608,19 +1864,18 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const compressed = compressImageToDataUrl(img, STUDIO.enhance3D);
-        const kb = Math.round(compressed.length / 1024);
         if (kind === 'flat') {
           STUDIO.flatRawImg = img;
-          STUDIO.flatDataUrl = compressed;
-          $('up-flat-info').textContent = `✓ تم التجهيز (${kb} KB)`;
+          reprocessUploadedFlat();
+          toast('✓ تم تفريغ الخلفية وتجهيز المجسم على العارض تلقائياً');
         } else {
           STUDIO.modelRawImg = img;
-          STUDIO.modelDataUrl = compressed;
+          STUDIO.modelDataUrl = compressImageToDataUrl(img, STUDIO.enhance3D);
+          const kb = Math.round(STUDIO.modelDataUrl.length / 1024);
           $('up-model-info').textContent = `✓ تم التجهيز (${kb} KB)`;
+          renderStageNow();
+          toast('✓ تم تجهيز صورة العارض بنجاح');
         }
-        renderStageNow();
-        toast('تمت معالجة الصورة وتجهيزها بجودة 3D');
       };
       img.src = reader.result;
     };
@@ -1646,9 +1901,15 @@
         return;
       }
       flatImg = STUDIO.flatDataUrl;
-      modelImg = STUDIO.modelDataUrl;
+      if (STUDIO.modelDataUrl) {
+        modelImg = STUDIO.modelDataUrl;
+      } else if (REAL_TPL) {
+        /* Auto-bake the real 480 GSM mannequin wearing this uploaded hoodie color & print */
+        const tmp = document.createElement('canvas');
+        renderRealModelToCanvas(tmp, REAL_TPL, STUDIO.hex, STUDIO.inkHex, null);
+        modelImg = canvasToCompressedWebp(tmp, 900);
+      }
     } else if (STUDIO.customPrintImg && REAL_TPL) {
-      // Bake custom PNG print onto both real 480 GSM flat & model templates!
       publishMode = 'upload';
       const tmp = document.createElement('canvas');
       renderRealFlatToCanvas(tmp, REAL_TPL, STUDIO.hex, STUDIO.inkHex, STUDIO.customPrintImg);
@@ -1659,7 +1920,7 @@
 
     const btn = $('btn-publish-prod');
     btn.disabled = true;
-    btn.textContent = 'جاري النشر وتحديث المخزون...';
+    btn.textContent = 'جاري النشر وتجهيز المجسم والمخزون...';
     try {
       const res = await api({
         action: 'admin_add_product',
@@ -1672,10 +1933,11 @@
         modelImg
       });
       if (res && res.ok) {
-        toast(`✓ تم نشر "${res.name}" في المتجر وتفعيل مخزونه تلقائياً`);
+        toast(`✓ تم نشر "${res.name}" مع المجسم على العارض والمخزون تلقائياً`);
         STUDIO.flatDataUrl = '';
         STUDIO.modelDataUrl = '';
         STUDIO.flatRawImg = null;
+        STUDIO.flatCleanCanvas = null;
         STUDIO.modelRawImg = null;
         $('up-flat-info').textContent = '';
         $('up-model-info').textContent = '';
@@ -1711,7 +1973,7 @@
             <div style="min-width:0;">
               <div class="mono" style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div>
               <div style="font-size:11px;color:var(--muted);margin-top:2px;">
-                ${p.mode === 'upload' ? 'صورة مرفوعة / طبعة مخصصة 3D' : 'استوديو 480 GSM'} · ${p.active ? 'ظاهر في المتجر' : 'مخفي'}
+                ${p.mode === 'upload' ? 'صورة مرفوعة + مجسم عارض 3D' : 'استوديو 480 GSM + عارض'} · ${p.active ? 'ظاهر في المتجر' : 'مخفي'}
               </div>
             </div>
           </div>
